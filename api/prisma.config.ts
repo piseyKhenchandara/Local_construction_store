@@ -2,10 +2,11 @@ import "dotenv/config";
 import { defineConfig } from "prisma/config";
 
 export default defineConfig({
-  migrate: {
+  engine: "classic",
+  datasource: {
     url: process.env.DATABASE_URL!,
   },
-  skills: {
+ /*  skills: {
     agents: ["claude", "cursor", "agents", "devin"],
-  },
+  }, */
 });
