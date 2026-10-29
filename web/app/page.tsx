@@ -28,13 +28,7 @@ export default async function Home({
   const { q } = await searchParams;
 
   return (
-    <div
-      className="min-h-screen bg-[#f5f5f7] text-[#1d1d1f] antialiased"
-      style={{
-        fontFamily:
-          '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif',
-      }}
-    >
+    <div className="min-h-screen bg-[#f5f5f7] text-[#1d1d1f] antialiased">
       {/* Frosted glass header */}
       <HomeHeader q={q} />
 
