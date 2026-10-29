@@ -51,24 +51,6 @@ export class ProductService {
         await this.upload.deleteFiles(removedUrls);
       }
     }
-
-
-    /* ❯ what ? so why dont'you write  :
-
-  data : {name : data.name?? existing.nme}
-
-Because that's worse. Here's why:
-
-PartialType makes every field optional. Prisma's update only updates fields you pass. If data.name is undefined (user didn't send it), Prisma ignores it — keeps existing value untouched.
-
-Your suggestion:
-data: { name: data.name ?? existing.name }
-
-This always sends every field to Prisma, even unchanged ones. Extra DB writes for nothing. And if you miss one field, you introduce a bug.
-
-...data spread + Prisma partial update is the correct pattern. It's not laziness — it's how Prisma is designed to work.
- */
-
     return this.prisma.product.update({
       where: { id },
       data: {
