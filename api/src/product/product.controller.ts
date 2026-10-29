@@ -2,6 +2,8 @@ import { Controller, Get, Post, Body, Patch, Param, Delete, Query, UseGuards } f
 import { ProductService } from './product.service';
 import { CreateProductDto } from './dto/create-product.dto';
 import { UpdateProductDto } from './dto/update-product.dto';
+import { QueryProductDto } from './dto/query-product.dto';
+import { IdParamDto } from './dto/id-param.dto';
 import { AdminGuard } from '../auth/admin.guard';
 
 @Controller('product')
@@ -15,27 +17,24 @@ export class ProductController {
   }
 
   @Get()
-  findAll(@Query('page') page?: string, @Query('limit') limit?: string) {
-    return this.productService.findAll(
-      page ? parseInt(page) : 1,
-      limit ? parseInt(limit) : 10,
-    );
+  findAll(@Query() query: QueryProductDto) {
+    return this.productService.findAll(query.page, query.limit, query.search);
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
+  findOne(@Param() { id }: IdParamDto) {
     return this.productService.findOne(id);
   }
 
   @Patch(':id')
   @UseGuards(AdminGuard)
-  update(@Param('id') id: string, @Body() updateProductDto: UpdateProductDto) {
+  update(@Param() { id }: IdParamDto, @Body() updateProductDto: UpdateProductDto) {
     return this.productService.update(id, updateProductDto);
   }
 
   @Delete(':id')
   @UseGuards(AdminGuard)
-  remove(@Param('id') id: string) {
+  remove(@Param() { id }: IdParamDto) {
     return this.productService.remove(id);
   }
 }
