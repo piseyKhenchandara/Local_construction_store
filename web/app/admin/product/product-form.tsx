@@ -127,10 +127,10 @@ export default function ProductForm({ product, onSuccess, onCancel }: Props) {
                 <div key={i} className="flex items-center gap-2">
                   <input
                     type="text"
-                    placeholder="កូដ"
+                    placeholder="កូដ (ឧ. RED-L)"
                     value={row.code}
                     onChange={(e) => setCodes((prev) => prev.map((r, j) => j === i ? { ...r, code: e.target.value } : r))}
-                    className="min-w-0 flex-1 rounded-lg border border-gray-300 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:bg-white transition"
+                    className="flex-1 rounded-lg border border-gray-300 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:bg-white transition"
                   />
                   <input
                     type="number"
@@ -139,7 +139,7 @@ export default function ProductForm({ product, onSuccess, onCancel }: Props) {
                     min="0"
                     value={row.price || ""}
                     onChange={(e) => setCodes((prev) => prev.map((r, j) => j === i ? { ...r, price: parseFloat(e.target.value) || 0 } : r))}
-                    className="w-20 shrink-0 rounded-lg border border-gray-300 bg-gray-50 px-2 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:bg-white transition"
+                    className="w-28 rounded-lg border border-gray-300 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:bg-white transition"
                   />
                   {codes.length > 1 && (
                     <button

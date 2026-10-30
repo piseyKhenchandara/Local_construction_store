@@ -1,16 +1,11 @@
 import Image from "next/image";
 
-type ProductCode = {
-  id?: string;
-  code: string;
-  price: number;
-};
-
 type Product = {
   id: string;
   name: string;
+  unitPrice: number;
+  bulkPrice: number | null;
   images: { id: string; url: string }[];
-  codes?: ProductCode[];
 };
 
 export function ProductCard({ product }: { product: Product }) {
@@ -26,20 +21,12 @@ export function ProductCard({ product }: { product: Product }) {
       </div>
       <div className="flex flex-col gap-2 p-4">
         <h2 className="line-clamp-2 text-sm font-semibold tracking-tight">{product.name}</h2>
-        <div className="flex flex-wrap gap-1.5">
-          {product.codes?.length ? (
-            product.codes.map((c) => (
-              <span
-                key={c.id ?? `${c.code}-${c.price}`}
-                className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs text-gray-700"
-              >
-                {c.code}: <span className="font-semibold">${c.price.toFixed(2)}</span>
-              </span>
-            ))
-          ) : (
-            <span className="text-xs text-gray-400">គ្មានកូដ</span>
-          )}
-        </div>
+        <span className="text-base font-semibold">${product.unitPrice.toFixed(2)}</span>
+        {product.bulkPrice != null && (
+          <span className="w-fit rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-600">
+            ថ្លៃដុំ ${product.bulkPrice.toFixed(2)}
+          </span>
+        )}
       </div>
     </div>
   );

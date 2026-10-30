@@ -22,20 +22,12 @@ export default function ProductCard({ product, onEdit, onDelete }: Props) {
       </div>
       <div className="flex-1 min-w-0">
         <p className="font-semibold text-gray-900 truncate">{product.name}</p>
-        <div className="mt-1 flex flex-wrap gap-1.5">
-          {product.codes?.length ? (
-            product.codes.map((c) => (
-              <span
-                key={c.id ?? `${c.code}-${c.price}`}
-                className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs text-gray-700"
-              >
-                {c.code}: <span className="font-semibold">${c.price.toFixed(2)}</span>
-              </span>
-            ))
-          ) : (
-            <span className="text-xs text-gray-400">គ្មានកូនកូដ</span>
+        <p className="text-sm text-gray-500 mt-0.5">
+          ${product.unitPrice.toFixed(2)}
+          {product.bulkPrice != null && (
+            <span className="ml-2 text-xs text-blue-500">ថ្លៃដុំ ${product.bulkPrice.toFixed(2)}</span>
           )}
-        </div>
+        </p>
       </div>
       <div className="flex shrink-0 gap-2">
         <button
