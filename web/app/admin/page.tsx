@@ -2,118 +2,143 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
-
-type Product = {
-  id: string;
-  name: string;
-  unitPrice: number;
-  bulkPrice: number | null;
-  images: { id: string; url: string }[];
-};
+import Image from "next/image";
+import logo from "@/app/assets/logo.png";
+import ProductForm from "./product/product-form";
+import ProductCard from "./components/ProductCard";
+import BottomSheet from "./components/BottomSheet";
+import DeleteModal from "./components/DeleteModal";
+import type { Product } from "../lib/types";
 
 export default function AdminPage() {
   const router = useRouter();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [deletingProduct, setDeletingProduct] = useState<Product | null>(null);
+  const [addingNew, setAddingNew] = useState(false);
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (!token) {
-      router.push("/login");
-      return;
-    }
+    if (!localStorage.getItem("token")) { router.push("/login"); return; }
     fetchProducts();
   }, [router]);
 
   async function fetchProducts() {
     try {
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/product`);
-      const data = await res.json();
-      setProducts(data);
+      setProducts(await res.json());
     } finally {
       setLoading(false);
     }
   }
 
-  async function handleDelete(id: string) {
-    const token = localStorage.getItem("token");
-    if (!confirm("តើអ្នកចង់លុបផលិតផលនេះ?")) return;
-
-    await fetch(`${process.env.NEXT_PUBLIC_API_URL}/product/${id}`, {
+  async function confirmDelete() {
+    if (!deletingProduct) return;
+    await fetch(`${process.env.NEXT_PUBLIC_API_URL}/product/${deletingProduct.id}`, {
       method: "DELETE",
-      headers: { Authorization: `Bearer ${token}` },
+      headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
     });
-    setProducts((prev) => prev.filter((p) => p.id !== id));
+    setProducts((prev) => prev.filter((p) => p.id !== deletingProduct.id));
+    setDeletingProduct(null);
   }
 
-  function handleLogout() {
-    localStorage.removeItem("token");
-    router.push("/welcome");
-  }
+  const filtered = products.filter((p) =>
+    p.name.toLowerCase().includes(search.toLowerCase())
+  );
 
   if (loading) {
-    return <div className="min-h-screen flex items-center justify-center">កំពុងផ្ទុក...</div>;
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p className="text-gray-400 text-sm">កំពុងផ្ទុក...</p>
+      </div>
+    );
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-10 bg-background border-b border-gray-200 px-4 py-3">
-        <div className="max-w-3xl mx-auto flex items-center justify-between">
-          <h1 className="text-xl font-bold">គ្រប់គ្រង Admin</h1>
+    <div className="min-h-screen">
+      <header className="sticky top-0 z-10 border-b border-black/5 bg-white/80 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
+          <Image src={logo} alt="LocalCon" height={40} priority />
           <div className="flex gap-2">
-            <a
-              href="/admin/product/new"
-              className="rounded-lg bg-gray-900 text-white px-4 py-2 text-sm font-medium hover:bg-gray-800"
-            >
-              បន្ថែមផលិតផល
-            </a>
             <button
-              onClick={handleLogout}
-              className="rounded-lg border border-gray-300 px-4 py-2 text-sm hover:bg-gray-50"
+              onClick={() => setAddingNew(true)}
+              className="rounded-xl bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700 transition"
+            >
+              + បន្ថែមផលិតផល
+            </button>
+            <button
+              onClick={() => { localStorage.removeItem("token"); router.push("/"); }}
+              className="rounded-xl border border-gray-200 bg-red-500 px-4 py-2 text-sm text-white transition"
             >
               ចាកចេញ
             </button>
           </div>
         </div>
+        <div className="mx-auto max-w-3xl px-4 pb-3">
+          <div className="relative">
+            <svg className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
+            </svg>
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="ស្វែងរកផលិតផល"
+              className="w-full rounded-full border border-black bg-black/5 py-2.5 pl-10 pr-4 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:bg-white focus:shadow-md focus:ring-2 focus:ring-blue-500/40"
+            />
+          </div>
+        </div>
       </header>
 
-      <main className="max-w-3xl mx-auto px-4 py-6">
+      <main className="mx-auto max-w-3xl px-4 py-6">
+        <p className="mb-4 text-xs font-medium text-gray-400 uppercase tracking-wide">
+          ផលិតផលទាំងអស់ ({filtered.length})
+        </p>
         {!products.length ? (
-          <p className="text-center text-gray-500 py-12">មិនទាន់មានផលិតផលទេ។</p>
+          <div className="rounded-3xl bg-white py-20 text-center text-gray-400 shadow-sm">
+            មិនទាន់មានផលិតផលទេ។
+          </div>
         ) : (
           <div className="flex flex-col gap-3">
-            {products.map((product) => (
-              <div
+            {filtered.map((product) => (
+              <ProductCard
                 key={product.id}
-                className="flex items-center justify-between rounded-lg border border-gray-200 bg-white p-4"
-              >
-                <div>
-                  <p className="font-medium">{product.name}</p>
-                  <p className="text-sm text-gray-500">
-                    ${product.unitPrice.toFixed(2)}
-                    {product.bulkPrice != null && ` · ថ្លៃដុំ: $${product.bulkPrice.toFixed(2)}`}
-                  </p>
-                </div>
-                <div className="flex gap-2">
-                  <a
-                    href={`/admin/product/${product.id}/edit`}
-                    className="rounded-lg border border-gray-300 px-3 py-1 text-sm hover:bg-gray-50"
-                  >
-                    កែប្រែ
-                  </a>
-                  <button
-                    onClick={() => handleDelete(product.id)}
-                    className="rounded-lg border border-red-300 text-red-600 px-3 py-1 text-sm hover:bg-red-50"
-                  >
-                    លុប
-                  </button>
-                </div>
-              </div>
+                product={product}
+                onEdit={setEditingProduct}
+                onDelete={setDeletingProduct}
+              />
             ))}
           </div>
         )}
       </main>
+
+      {deletingProduct && (
+        <DeleteModal
+          product={deletingProduct}
+          onCancel={() => setDeletingProduct(null)}
+          onConfirm={confirmDelete}
+        />
+      )}
+
+      {addingNew && (
+        <BottomSheet title="ផលិតផលថ្មី" onClose={() => setAddingNew(false)}>
+          <ProductForm
+            onSuccess={() => { setAddingNew(false); fetchProducts(); }}
+            onCancel={() => setAddingNew(false)}
+          />
+        </BottomSheet>
+      )}
+
+      {editingProduct && (
+        <BottomSheet title="កែប្រែផលិតផល" onClose={() => setEditingProduct(null)}>
+          <ProductForm
+            product={editingProduct}
+            onSuccess={() => { setEditingProduct(null); fetchProducts(); }}
+            onCancel={() => setEditingProduct(null)}
+          />
+        </BottomSheet>
+      )}
     </div>
   );
 }

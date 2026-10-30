@@ -10,8 +10,6 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL;
 type Product = {
   id: string;
   name: string;
-  unitPrice: number;
-  bulkPrice: number | null;
   images: { id: string; url: string }[];
 };
 
