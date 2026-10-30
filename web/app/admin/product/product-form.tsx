@@ -1,27 +1,44 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { uploadImage, authHeaders } from "../../lib/api";
-import type { Product } from "../../lib/types";
+import type { Product, ProductCode } from "../../lib/types";
 
 const API = process.env.NEXT_PUBLIC_API_URL;
 
 type Props = {
   product?: Product;
+  onSuccess?: () => void;
+  onCancel?: () => void;
 };
 
-export default function ProductForm({ product }: Props) {
+export default function ProductForm({ product, onSuccess, onCancel }: Props) {
   const router = useRouter();
   const isEdit = !!product;
+  const draftKey = isEdit ? `product-draft-${product.id}` : "product-draft-new";
 
-  const [name, setName] = useState(product?.name ?? "");
-  const [unitPrice, setUnitPrice] = useState(product?.unitPrice?.toString() ?? "");
-  const [bulkPrice, setBulkPrice] = useState(product?.bulkPrice?.toString() ?? "");
-  const [imageUrls, setImageUrls] = useState<string[]>(
-    product?.images.map((img) => img.url) ?? [],
+  function loadDraft() {
+    if (isEdit) return null;
+    try { return JSON.parse(localStorage.getItem(draftKey) ?? "null"); } catch { return null; }
+  }
+
+  const draft = loadDraft();
+
+  const [name, setName] = useState<string>(draft?.name ?? product?.name ?? "");
+  const [codes, setCodes] = useState<ProductCode[]>(
+    draft?.codes ?? (product?.codes?.length ? product.codes : [{ code: "", price: 0 }])
   );
+  const [imageUrls, setImageUrls] = useState<string[]>(
+    draft?.imageUrls ?? product?.images.map((img) => img.url) ?? [],
+  );
+
+  // save draft on every change (new product only)
+  useEffect(() => {
+    if (isEdit) return;
+    localStorage.setItem(draftKey, JSON.stringify({ name, codes, imageUrls }));
+  }, [name, codes, imageUrls, isEdit, draftKey]);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -29,7 +46,6 @@ export default function ProductForm({ product }: Props) {
   async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     const files = e.target.files;
     if (!files?.length) return;
-
     setUploading(true);
     try {
       const urls = await Promise.all(Array.from(files).map(uploadImage));
@@ -50,31 +66,23 @@ export default function ProductForm({ product }: Props) {
     e.preventDefault();
     setError("");
     setSaving(true);
-
     const body = {
       name,
-      unitPrice: parseFloat(unitPrice),
-      bulkPrice: bulkPrice ? parseFloat(bulkPrice) : undefined,
+      codes: codes.filter((c) => c.code.trim()).map((c) => ({ code: c.code.trim(), price: Number(c.price) })),
       images: imageUrls,
     };
-
     try {
       const url = isEdit ? `${API}/product/${product.id}` : `${API}/product`;
       const method = isEdit ? "PATCH" : "POST";
-
-      const res = await fetch(url, {
-        method,
-        headers: authHeaders(),
-        body: JSON.stringify(body),
-      });
-
+      const res = await fetch(url, { method, headers: authHeaders(), body: JSON.stringify(body) });
       if (!res.ok) {
         const data = await res.json().catch(() => null);
         setError(data?.message || "បរាជ័យក្នុងការរក្សាទុកផលិតផល");
         return;
       }
-
-      router.push("/admin");
+      localStorage.removeItem(draftKey);
+      if (onSuccess) onSuccess();
+      else router.push("/admin");
     } catch {
       setError("មានបញ្ហាកើតឡើង");
     } finally {
@@ -82,67 +90,87 @@ export default function ProductForm({ product }: Props) {
     }
   }
 
-  return (
-    <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-10 bg-background border-b border-gray-200 px-4 py-3">
-        <div className="max-w-xl mx-auto flex items-center justify-between">
-          <h1 className="text-xl font-bold">
-            {isEdit ? "កែប្រែផលិតផល" : "ផលិតផលថ្មី"}
-          </h1>
-          <a href="/admin" className="text-sm text-gray-500 hover:text-gray-900">
-            បោះបង់
-          </a>
-        </div>
-      </header>
+  const isSheet = !!onSuccess || !!onCancel;
 
-      <main className="max-w-xl mx-auto px-4 py-6">
+  return (
+    <div className={isSheet ? "" : "min-h-screen"}>
+      {!isSheet && (
+        <header className="sticky top-0 z-10 border-b border-gray-200 px-4 py-3">
+          <div className="max-w-xl mx-auto flex items-center justify-between">
+            <h1 className="text-xl font-bold">{isEdit ? "កែប្រែផលិតផល" : "ផលិតផលថ្មី"}</h1>
+            <a href="/admin" className="text-sm text-gray-500 hover:text-gray-900">បោះបង់</a>
+          </div>
+        </header>
+      )}
+
+      <div className={isSheet ? "" : "max-w-xl mx-auto px-4 py-6"}>
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
             <p className="text-red-500 text-sm">{error}</p>
           )}
 
           <div>
-            <label className="block text-sm font-medium mb-1">ឈ្មោះ</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">ឈ្មោះ</label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
-              className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
+              className="w-full rounded-lg border border-gray-300 bg-gray-50 px-4 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:bg-white transition"
             />
           </div>
 
-          <div className="flex gap-4">
-            <div className="flex-1">
-              <label className="block text-sm font-medium mb-1">តម្លៃក្នុងមួយ</label>
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                value={unitPrice}
-                onChange={(e) => setUnitPrice(e.target.value)}
-                required
-                className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
-              />
-            </div>
-            <div className="flex-1">
-              <label className="block text-sm font-medium mb-1">តម្លៃដុំ (ស្រេចចិត្ត)</label>
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                value={bulkPrice}
-                onChange={(e) => setBulkPrice(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900"
-              />
+          <div>
+            <label className="text-sm font-medium text-gray-700 mb-2 block">កូដ &amp; តម្លៃ</label>
+            <div className="flex flex-col gap-2">
+              {codes.map((row, i) => (
+                <div key={i} className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    placeholder="កូដ"
+                    value={row.code}
+                    onChange={(e) => setCodes((prev) => prev.map((r, j) => j === i ? { ...r, code: e.target.value } : r))}
+                    className="min-w-0 flex-1 rounded-lg border border-gray-300 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:bg-white transition"
+                  />
+                  <input
+                    type="number"
+                    placeholder="តម្លៃ"
+                    step="0.01"
+                    min="0"
+                    value={row.price || ""}
+                    onChange={(e) => setCodes((prev) => prev.map((r, j) => j === i ? { ...r, price: parseFloat(e.target.value) || 0 } : r))}
+                    className="w-20 shrink-0 rounded-lg border border-gray-300 bg-gray-50 px-2 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:bg-white transition"
+                  />
+                  {codes.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => setCodes((prev) => prev.filter((_, j) => j !== i))}
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-red-200 text-white cursor-pointer transition bg-red-500"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
+                        <path d="M18 6L6 18M6 6l12 12" />
+                      </svg>
+                    </button>
+                  )}
+                  {i === codes.length - 1 && (
+                    <button
+                      type="button"
+                      onClick={() => setCodes((prev) => [...prev, { code: "", price: 0 }])}
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-gray-300 bg-gray-50 text-white bg-green-500 cursor-pointer transition text-lg font-medium"
+                    >
+                      +
+                    </button>
+                  )}
+                </div>
+              ))}
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1">រូបភាព</label>
-            <div className="flex flex-wrap gap-3 mb-3">
+            <label className="block text-sm font-medium text-gray-700 mb-1">រូបភាព</label>
+            <div className="flex flex-wrap gap-3">
               {imageUrls.map((url, i) => (
-                <div key={i} className="relative w-24 h-24 rounded-lg overflow-hidden border border-gray-200">
+                <div key={i} className="relative w-24 h-24 rounded-lg overflow-hidden border border-gray-200 shrink-0">
                   <Image src={url} alt="" fill className="object-cover" sizes="96px" />
                   <button
                     type="button"
@@ -153,16 +181,29 @@ export default function ProductForm({ product }: Props) {
                   </button>
                 </div>
               ))}
+
+              {/* Camera button */}
+              <label className={`w-24 h-24 shrink-0 flex flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-gray-300 bg-gray-50 text-xs font-medium text-gray-500 cursor-pointer hover:bg-gray-100 transition ${uploading ? "opacity-50 pointer-events-none" : ""}`}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
+                  <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                  <circle cx="12" cy="13" r="4" />
+                </svg>
+                កាមេរ៉ា
+                <input type="file" accept="image/*" capture="environment" onChange={handleFileChange} disabled={uploading} className="hidden" />
+              </label>
+
+              {/* Gallery button */}
+              <label className={`w-24 h-24 shrink-0 flex flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-gray-300 bg-gray-50 text-xs font-medium text-gray-500 cursor-pointer hover:bg-gray-100 transition ${uploading ? "opacity-50 pointer-events-none" : ""}`}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <circle cx="8.5" cy="8.5" r="1.5" />
+                  <polyline points="21 15 16 10 5 21" />
+                </svg>
+                រូបភាពដែលមាន
+                <input type="file" accept="image/*" multiple onChange={handleFileChange} disabled={uploading} className="hidden" />
+              </label>
             </div>
-            <input
-              type="file"
-              accept="image/*"
-              multiple
-              onChange={handleFileChange}
-              disabled={uploading}
-              className="text-sm"
-            />
-            {uploading && <p className="text-sm text-gray-500 mt-1">កំពុងផ្ទុករូបភាព...</p>}
+            {uploading && <p className="text-sm text-gray-500 mt-2">កំពុងផ្ទុករូបភាព...</p>}
           </div>
 
           <button
@@ -172,8 +213,17 @@ export default function ProductForm({ product }: Props) {
           >
             {saving ? "កំពុងរក្សាទុក..." : isEdit ? "កែប្រែផលិតផល" : "បង្កើតផលិតផល"}
           </button>
+          {isSheet && (
+            <button
+              type="button"
+              onClick={onCancel}
+              className="w-full rounded-xl border border-gray-200 py-2.5 text-sm text-gray-500 hover:bg-gray-50 transition"
+            >
+              បោះបង់
+            </button>
+          )}
         </form>
-      </main>
+      </div>
     </div>
   );
 }

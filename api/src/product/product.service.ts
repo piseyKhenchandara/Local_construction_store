@@ -12,19 +12,21 @@ export class ProductService {
   ) {}
 
   create(dto: CreateProductDto) {
-    const { images, ...data } = dto;
+    const { images, codes, ...data } = dto;
     return this.prisma.product.create({
       data: {
         ...data,
+        codes: codes?.length ? { create: codes } : undefined,
         images: images?.length ? { create: images.map((url) => ({ url })) } : undefined,
       },
-      include: { images: true },
+      include: { images: true, codes: true },
     });
   }
 
-  findAll(page: number = 1, limit: number = 10) {
+  findAll(page: number = 1, limit: number = 10, search?: string) {
     return this.prisma.product.findMany({
-      include: { images: true },
+      where: search ? { name: { contains: search, mode: 'insensitive' } } : undefined,
+      include: { images: true, codes: true },
       orderBy: { createdAt: 'desc' },
       skip: (page - 1) * limit,
       take: limit,
@@ -34,7 +36,7 @@ export class ProductService {
   async findOne(id: string) {
     const product = await this.prisma.product.findUnique({
       where: { id },
-      include: { images: true },
+      include: { images: true, codes: true },
     });
     if (!product) throw new NotFoundException('Product not found');
     return product;
@@ -42,7 +44,7 @@ export class ProductService {
 
   async update(id: string, dto: UpdateProductDto) {
     const existing = await this.findOne(id);
-    const { images, ...data } = dto;
+    const { images, codes, ...data } = dto;
 
     if (images) {
       const oldUrls = existing.images.map((img) => img.url);
@@ -52,36 +54,18 @@ export class ProductService {
       }
     }
 
-
-    /* ❯ what ? so why dont'you write  :
-
-  data : {name : data.name?? existing.nme}
-
-Because that's worse. Here's why:
-
-PartialType makes every field optional. Prisma's update only updates fields you pass. If data.name is undefined (user didn't send it), Prisma ignores it — keeps existing value untouched.
-
-Your suggestion:
-data: { name: data.name ?? existing.name }
-
-This always sends every field to Prisma, even unchanged ones. Extra DB writes for nothing. And if you miss one field, you introduce a bug.
-
-...data spread + Prisma partial update is the correct pattern. It's not laziness — it's how Prisma is designed to work.
- */
-
     return this.prisma.product.update({
       where: { id },
       data: {
-        
         ...data,
+        codes: codes
+          ? { deleteMany: {}, create: codes }
+          : undefined,
         images: images
-          ? {
-              deleteMany: {},
-              create: images.map((url) => ({ url })),
-            }
+          ? { deleteMany: {}, create: images.map((url) => ({ url })) }
           : undefined,
       },
-      include: { images: true },
+      include: { images: true, codes: true },
     });
   }
 
