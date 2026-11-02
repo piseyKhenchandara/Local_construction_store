@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { getHistory, HistoryEntry } from "../../lib/cart";
+import { getHistory, HistoryEntry } from "../../../lib/cart";
 
 export default function HistoryView() {
   const [entries, setEntries] = useState<HistoryEntry[]>([]);

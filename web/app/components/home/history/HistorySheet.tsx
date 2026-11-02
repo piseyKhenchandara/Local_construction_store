@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { getHistory } from "../../lib/cart";
+import { getHistory } from "../../../lib/cart";
 
 type Props = {
   onClose: () => void;

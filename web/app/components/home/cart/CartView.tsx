@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { CartItem, HistoryEntry, getHistory, saveHistory, saveCart } from "../../lib/cart";
+import { CartItem, HistoryEntry, getHistory, saveHistory, saveCart } from "../../../lib/cart";
 
 type Props = {
   items: CartItem[];

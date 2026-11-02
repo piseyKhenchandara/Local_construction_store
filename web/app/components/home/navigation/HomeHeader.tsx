@@ -1,4 +1,7 @@
+"use client";
+
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import logo from "@/app/assets/logo.png";
 
 interface Props {
@@ -11,6 +14,8 @@ interface Props {
 }
 
 const HomeHeader = ({ q, onSearch, onLogoClick, backLabel, cartCount, onCartClick }: Props) => {
+  const router = useRouter();
+
   return (
     <header className="sticky top-0 z-10 border-b border-black/5 bg-white/70 backdrop-blur-xl backdrop-saturate-150">
       <div className="mx-auto flex max-w-2xl items-center justify-between px-5 pt-3">
@@ -25,9 +30,9 @@ const HomeHeader = ({ q, onSearch, onLogoClick, backLabel, cartCount, onCartClic
           )}
         </a>
 
-        
+
         <button
-          onClick={onCartClick}
+          onClick={() => { if (onCartClick) { onCartClick(); } else { router.push("/cart"); } }}
           className="relative flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 transition"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 text-gray-700">
