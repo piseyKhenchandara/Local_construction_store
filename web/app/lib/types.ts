@@ -10,3 +10,10 @@ export type Product = {
   images: { id: string; url: string }[];
   codes?: ProductCode[];
 };
+
+export type Category = {
+  id: string;
+  name: string;
+  image: string;
+  _count?: { products: number };
+};
