@@ -18,7 +18,7 @@ export class CategoryService {
   findAll() {
     return this.prisma.category.findMany({
       include: { _count: { select: { products: true } } },
-      orderBy: { name: 'asc' },
+      orderBy: { name: 'desc' },
     });
   }
 
