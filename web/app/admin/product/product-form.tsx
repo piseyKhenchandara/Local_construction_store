@@ -10,11 +10,12 @@ const API = process.env.NEXT_PUBLIC_API_URL;
 
 type Props = {
   product?: Product;
+  categoryId?: string;
   onSuccess?: () => void;
   onCancel?: () => void;
 };
 
-export default function ProductForm({ product, onSuccess, onCancel }: Props) {
+export default function ProductForm({ product, categoryId, onSuccess, onCancel }: Props) {
   const router = useRouter();
   const isEdit = !!product;
   const draftKey = isEdit ? `product-draft-${product.id}` : "product-draft-new";
@@ -66,11 +67,12 @@ export default function ProductForm({ product, onSuccess, onCancel }: Props) {
     e.preventDefault();
     setError("");
     setSaving(true);
-    const body = {
+    const body: Record<string, unknown> = {
       name,
       codes: codes.filter((c) => c.code.trim()).map((c) => ({ code: c.code.trim(), price: Number(c.price) })),
       images: imageUrls,
     };
+    if (categoryId) body.categoryId = categoryId;
     try {
       const url = isEdit ? `${API}/product/${product.id}` : `${API}/product`;
       const method = isEdit ? "PATCH" : "POST";

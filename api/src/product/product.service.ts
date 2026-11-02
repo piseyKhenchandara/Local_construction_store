@@ -16,7 +16,6 @@ export class ProductService {
     return this.prisma.product.create({
       data: {
         ...data,
-        unitPrice: 0,
         codes: codes?.length ? { create: codes } : undefined,
         images: images?.length ? { create: images.map((url) => ({ url })) } : undefined,
       },

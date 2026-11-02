@@ -1,52 +1,63 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import Image from "next/image";
-import HomeHeader from "./components/home/HomeHeader";
-import { ProductCard, ProductCardSkeleton } from "./components/home/ProductCard";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import HomeHeader from "./components/home/navigation/HomeHeader";
+import BottomNav from "./components/home/navigation/BottomNav";
+import CategoryList from "./components/home/category/CategoryList";
+import { CategorySkeleton } from "./components/home/product/ProductList";
+import { CartItem, getCart } from "./lib/cart";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-type Product = {
+type Category = {
   id: string;
   name: string;
-  images: { id: string; url: string }[];
+  image: string;
+  _count?: { products: number };
 };
 
 export default function Home() {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
+  const router = useRouter();
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [loadingCats, setLoadingCats] = useState(true);
   const [search, setSearch] = useState("");
+  const [cart, setCart] = useState<CartItem[]>([]);
 
   useEffect(() => {
-    fetch(`${API_URL}/product`, { cache: "no-store" })
+    setCart(getCart());
+    fetch(`${API_URL}/category`)
       .then((r) => r.json())
-      .then(setProducts)
-      .finally(() => setLoading(false));
+      .then((data: Category[]) => setCategories(data))
+      .finally(() => setLoadingCats(false));
   }, []);
 
-  const filtered = products.filter((p) =>
-    p.name.toLowerCase().includes(search.toLowerCase())
-  );
+  const filteredCategories = categories.filter((c) => c.name.toLowerCase().includes(search.toLowerCase()));
+  const cartCount = cart.reduce((s, i) => s + i.qty, 0);
 
   return (
-    <div className="min-h-screen text-[#1d1d1f] antialiased">
-      <HomeHeader q={search} onSearch={setSearch} />
-      <main className="mx-auto max-w-2xl px-5 pb-16 pt-10">
-        {loading ? (
-          <div className="grid grid-cols-2 gap-4">
-            {[1, 2, 3, 4].map((i) => <ProductCardSkeleton key={i} />)}
-          </div>
-        ) : !filtered.length ? (
-          <div className="rounded-[2rem] bg-white py-20 text-center text-gray-500 shadow-sm">
-            រកមិនឃើញផលិតផល។
-          </div>
+    <div className="min-h-screen bg-[#f5f5f7] text-[#1d1d1f] antialiased">
+      <HomeHeader
+        q={search}
+        onSearch={setSearch}
+        cartCount={cartCount}
+        onCartClick={() => router.push("/cart")}
+      />
+
+      <main className="mx-auto max-w-2xl px-5 pb-36 pt-6">
+        {loadingCats ? (
+          <CategorySkeleton />
+        ) : !filteredCategories.length ? (
+          <div className="rounded-2xl bg-white py-20 text-center text-gray-400 shadow-sm">រកមិនឃើញប្រភេទ។</div>
         ) : (
-          <div className="grid grid-cols-2 gap-4">
-            {filtered.map((p) => <ProductCard key={p.id} product={p} />)}
-          </div>
+          <CategoryList
+            categories={filteredCategories}
+            onSelect={(cat) => router.push(`/category/${cat.id}`)}
+          />
         )}
       </main>
+
+      <BottomNav active="products" cartCount={cartCount} />
     </div>
   );
 }
