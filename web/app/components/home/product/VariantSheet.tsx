@@ -1,6 +1,6 @@
 "use client";
 
-import { CartItem } from "../../lib/cart";
+import { CartItem } from "../../../lib/cart";
 
 type Product = {
   id: string;

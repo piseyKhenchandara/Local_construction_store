@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { CartItem, HistoryEntry, getHistory, saveHistory, saveCart } from "../../lib/cart";
+import { CartItem, HistoryEntry, getHistory, saveHistory, saveCart } from "../../../lib/cart";
 
 type Props = {
   items: CartItem[];
@@ -86,17 +86,17 @@ export default function CartView({ items, onUpdate, onConfirmed }: Props) {
                     type="button"
                     onClick={() => updateQty(index, -1)}
                     disabled={item.qty <= 1}
-                    className="flex h-7 w-7 items-center justify-center rounded-full bg-gray-100 text-gray-900 disabled:opacity-30"
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-900 text-white text-lg font-bold disabled:opacity-30 active:scale-95 transition"
                   >
-                    <span className="text-base leading-none">−</span>
+                    −
                   </button>
-                  <span className="w-5 text-center text-sm font-bold">{item.qty}</span>
+                  <span className="w-6 text-center text-sm font-bold text-gray-900">{item.qty}</span>
                   <button
                     type="button"
                     onClick={() => updateQty(index, 1)}
-                    className="flex h-7 w-7 items-center justify-center rounded-full bg-gray-100 text-gray-900"
+                    className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-900 text-white text-lg font-bold active:scale-95 transition"
                   >
-                    <span className="text-base leading-none">+</span>
+                    +
                   </button>
                 </div>
                 <p className="w-16 shrink-0 text-right text-sm font-bold text-gray-900">

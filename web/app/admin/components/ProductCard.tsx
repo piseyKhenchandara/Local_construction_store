@@ -12,7 +12,7 @@ type Props = {
 export default function ProductCard({ product, onEdit, onDelete }: Props) {
   const imageUrl = product.images[0]?.url;
   return (
-    <div className="flex items-center gap-4 rounded-2xl bg-white p-3 border border-gray-800">
+    <div className="flex items-center gap-3 rounded-2xl bg-white p-3 border border-gray-200">
       <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-gray-100">
         {imageUrl ? (
           <Image src={imageUrl} alt={product.name} fill sizes="64px" className="object-cover" />
@@ -22,12 +22,15 @@ export default function ProductCard({ product, onEdit, onDelete }: Props) {
       </div>
       <div className="flex-1 min-w-0">
         <p className="font-semibold text-gray-900 truncate">{product.name}</p>
-        <p className="text-sm text-gray-500 mt-0.5">
-          ${product.unitPrice.toFixed(2)}
-          {product.bulkPrice != null && (
-            <span className="ml-2 text-xs text-blue-500">ថ្លៃដុំ ${product.bulkPrice.toFixed(2)}</span>
+        <div className="mt-1 flex flex-col gap-0.5">
+          {product.codes?.length ? (
+            product.codes.map((c) => (
+              <p key={c.id ?? c.code} className="text-xs text-gray-500">{c.code} — ${c.price.toFixed(2)}</p>
+            ))
+          ) : (
+            <p className="text-xs text-gray-400">គ្មានលេខកូដ</p>
           )}
-        </p>
+        </div>
       </div>
       <div className="flex shrink-0 gap-2">
         <button
