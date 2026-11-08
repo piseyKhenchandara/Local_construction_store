@@ -70,6 +70,7 @@ export default function CategoryPage() {
         onSearch={setSearch}
         onLogoClick={() => router.push("/")}
         backLabel={category?.name}
+        backImage={category?.image}
         cartCount={cartCount}
         onCartClick={() => router.push("/cart")}
       />
