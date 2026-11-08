@@ -15,7 +15,9 @@ async function bootstrap() {
     }),
   );
 
-  app.enableCors({ origin: "http://localhost:3000" });
+  app.enableCors({
+    origin: process.env.CORS_ORIGIN?.split(",") ?? "http://localhost:3000",
+  });
   app.setGlobalPrefix("api");
   await app.listen(process.env.PORT ?? 4000);
 }
