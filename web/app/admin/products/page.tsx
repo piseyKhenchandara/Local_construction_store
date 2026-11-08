@@ -32,6 +32,7 @@ function ProductsPageContent() {
   const categoryId = searchParams.get("categoryId") ?? "";
   const categoryName = searchParams.get("categoryName") ?? "ផលិតផល";
 
+  const [categoryImage, setCategoryImage] = useState<string>("");
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
@@ -49,6 +50,7 @@ function ProductsPageContent() {
       const res = await fetch(`${API}/category/${categoryId}`);
       const data = await res.json();
       setProducts(data.products ?? []);
+      setCategoryImage(data.image ?? "");
     } finally {
       setLoading(false);
     }
@@ -89,6 +91,11 @@ function ProductsPageContent() {
                 <path d="M15 18l-6-6 6-6" />
               </svg>
             </button>
+            {categoryImage && (
+              <div className="relative h-8 w-8 shrink-0 rounded-lg overflow-hidden border border-gray-200">
+                <Image src={categoryImage} alt={categoryName} fill className="object-cover" sizes="32px" />
+              </div>
+            )}
             <span className="font-bold text-gray-900 text-base">{categoryName}</span>
           </div>
           
@@ -109,15 +116,7 @@ function ProductsPageContent() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl px-4 py-6">
-        <button
-          onClick={() => setAddingNew(true)}
-          className="w-full mb-4 rounded-2xl bg-gray-900 py-4 text-center transition hover:bg-gray-700 active:scale-[0.98] flex items-center justify-center gap-2"
-        >
-          <span className="text-white text-xl font-bold">+</span>
-          <span className="text-sm font-semibold text-white">បន្ថែមផលិតផល</span>
-        </button>
-
+      <main className="mx-auto max-w-3xl px-4 py-6 pb-24">
         <p className="mb-4 text-xs font-medium text-gray-400 uppercase tracking-wide">
           ផលិតផលទាំងអស់ ({filtered.length})
         </p>
@@ -132,6 +131,16 @@ function ProductsPageContent() {
           ))}
         </div>
       </main>
+
+      <div className="fixed bottom-0 left-0 right-0 z-20 bg-white border-t border-gray-200 px-4 py-3">
+        <button
+          onClick={() => setAddingNew(true)}
+          className="w-full flex items-center justify-center gap-2 rounded-2xl bg-gray-900 py-4 text-sm font-semibold text-white hover:bg-gray-700 transition"
+        >
+          <span className="text-xl font-bold">+</span>
+          បន្ថែមផលិតផល
+        </button>
+      </div>
 
       {deletingProduct && (
         <DeleteModal

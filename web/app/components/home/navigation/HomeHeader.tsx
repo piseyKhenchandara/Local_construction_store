@@ -9,11 +9,12 @@ interface Props {
   onSearch?: (value: string) => void;
   onLogoClick?: () => void;
   backLabel?: string;
+  backImage?: string;
   cartCount?: number;
   onCartClick?: () => void;
 }
 
-const HomeHeader = ({ q, onSearch, onLogoClick, backLabel, cartCount, onCartClick }: Props) => {
+const HomeHeader = ({ q, onSearch, onLogoClick, backLabel, backImage, cartCount, onCartClick }: Props) => {
   const router = useRouter();
 
   return (
@@ -26,7 +27,14 @@ const HomeHeader = ({ q, onSearch, onLogoClick, backLabel, cartCount, onCartClic
         >
           <Image src={logo} alt="Chae-neng" height={48} priority />
           {backLabel && (
-            <span className="text-sm font-semibold text-gray-700">/ {backLabel}</span>
+            <span className="flex items-center gap-2">
+              {backImage && (
+                <div className="relative h-7 w-7 shrink-0 rounded-lg overflow-hidden border border-gray-200">
+                  <Image src={backImage} alt={backLabel} fill className="object-cover" sizes="28px" />
+                </div>
+              )}
+              <span className="text-sm font-semibold text-gray-700">{backLabel}</span>
+            </span>
           )}
         </a>
 

@@ -36,18 +36,18 @@ export default function HistoryView() {
             const dayEntries = byDay[day];
             const dayTotal = dayEntries.reduce((s, e) => s + e.total, 0);
             return (
-              <div key={day}>
-                <div className="flex items-center justify-between mb-2 px-1">
-                  <p className="text-sm font-bold text-gray-700">{day}</p>
-                  <p className="text-sm font-bold text-gray-900">សរុប: ${dayTotal.toFixed(2)}</p>
+              <div key={day} className="rounded-2xl bg-white shadow-sm border border-gray-200 overflow-hidden">
+                <div className="flex items-center justify-between px-4 py-3 bg-gray-900">
+                  <p className="text-sm font-bold text-white">{day}</p>
+                  <p className="text-sm font-bold text-gray-300">សរុប: ${dayTotal.toFixed(2)}</p>
                 </div>
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col gap-2 p-3">
                   {dayEntries.map((entry) => (
-                    <div key={entry.id} className="rounded-2xl border border-gray-200 bg-white shadow-sm">
+                    <div key={entry.id} className="rounded-xl border border-gray-100 bg-gray-50 hover:bg-gray-100 active:scale-[0.99] transition-all cursor-pointer">
                       <button
                         type="button"
                         onClick={() => toggle(entry.id)}
-                        className="flex w-full items-center justify-between p-4 text-left"
+                        className="flex w-full items-center justify-between p-4 text-left rounded-xl hover:bg-gray-200 active:scale-[0.99] transition-all"
                       >
                         <div>
                           <p className="text-xs text-gray-400">
@@ -66,11 +66,19 @@ export default function HistoryView() {
                         </svg>
                       </button>
                       {expanded[entry.id] && (
-                        <div className="flex flex-col gap-1 border-t border-gray-100 px-4 pb-4 pt-3">
+                        <div className="border-t border-gray-100 px-4 pb-4 pt-3">
+                          <div className="grid grid-cols-4 gap-1 mb-2">
+                            <p className="text-xs text-gray-400">ឈ្មោះ</p>
+                            <p className="text-xs text-gray-400 text-center">បរិមាណ</p>
+                            <p className="text-xs text-gray-400 text-center">តម្លៃ</p>
+                            <p className="text-xs text-gray-400 text-right">សរុប</p>
+                          </div>
                           {entry.items.map((item) => (
-                            <div key={`${item.productId}-${item.code}`} className="flex items-center justify-between text-xs">
-                              <span className="text-gray-700">{item.productName}{item.code ? ` (${item.code})` : ""}</span>
-                              <span className="font-semibold text-gray-900">${item.price.toFixed(2)} × {item.qty} = ${(item.price * item.qty).toFixed(2)}</span>
+                            <div key={`${item.productId}-${item.code}`} className="grid grid-cols-4 gap-1 py-1 border-t border-gray-50">
+                              <p className="text-sm font-semibold text-gray-900 truncate">{item.productName}{item.code ? ` (${item.code})` : ""}</p>
+                              <p className="text-sm text-gray-600 text-center">{item.qty}</p>
+                              <p className="text-sm text-gray-600 text-center">${item.price.toFixed(2)}</p>
+                              <p className="text-sm font-bold text-gray-900 text-right">${(item.price * item.qty).toFixed(2)}</p>
                             </div>
                           ))}
                         </div>
