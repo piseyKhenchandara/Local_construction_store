@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import Link from "next/link";
 import { authHeaders } from "../../lib/api";
 import BottomSheet from "../components/BottomSheet";
 import CategoryForm from "./category-form";
@@ -55,41 +54,47 @@ export default function CategoryPage() {
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
           <h1 className="text-lg font-bold text-gray-900">ប្រភេទផលិតផល</h1>
           <div className="flex gap-2">
-            <Link
-              href="/admin"
-              className="rounded-xl border border-gray-300 px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50 transition"
+            <button
+              onClick={() => { localStorage.removeItem("token"); router.push("/login"); }}
+              className="rounded-xl bg-red-500 px-4 py-2 text-sm font-medium text-white hover:bg-red-600 transition"
             >
-              ← ត្រឡប់
-            </Link>
+              ចាកចេញ
+            </button>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl px-4 py-6">
+      <main className="mx-auto max-w-3xl px-4 py-6 pb-24">
         <p className="mb-4 text-xs font-medium text-gray-400 uppercase tracking-wide">
           ប្រភេទទាំងអស់ ({categories.length})
         </p>
 
-        {!categories.length ? (
+        <div className="flex flex-col gap-3">
+          {!categories.length ? (
           <div className="rounded-3xl bg-white py-20 text-center text-gray-400 shadow-sm">
             មិនទាន់មានប្រភេទទេ។
           </div>
         ) : (
-          <div className="flex flex-col gap-3">
+          <>
             {categories.map((c) => (
-              <div key={c.id} className="flex items-center gap-3 rounded-2xl border border-gray-200 bg-white p-3 shadow-sm">
-                {c.image && (
-                  <div className="relative w-14 h-14 shrink-0 rounded-xl overflow-hidden border border-gray-100">
-                    <Image src={c.image} alt={c.name} fill className="object-cover" sizes="56px" />
+              <div key={c.id} className="flex items-center gap-3 rounded-2xl bg-gray-900 p-3 shadow-sm hover:bg-gray-700 active:scale-[0.98] transition-all cursor-pointer">
+                <button
+                  onClick={() => router.push(`/admin/products?categoryId=${c.id}&categoryName=${encodeURIComponent(c.name)}`)}
+                  className="flex items-center gap-3 flex-1 min-w-0 text-left"
+                >
+                  {c.image && (
+                    <div className="relative w-14 h-14 shrink-0 rounded-xl overflow-hidden border border-gray-100">
+                      <Image src={c.image} alt={c.name} fill className="object-cover" sizes="56px" />
+                    </div>
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <p className="font-semibold text-white truncate">{c.name}</p>
+                    <p className="text-xs text-gray-400">{c._count?.products ?? 0} ផលិតផល</p>
                   </div>
-                )}
-                <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-gray-900 truncate">{c.name}</p>
-                  <p className="text-xs text-gray-500">{c._count?.products ?? 0} ផលិតផល</p>
-                </div>
+                </button>
                 <button
                   onClick={() => setEditingCategory(c)}
-                  className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 hover:bg-gray-50 transition"
+                  className="rounded-lg border border-gray-600 px-3 py-2 text-sm text-white hover:bg-gray-700 transition"
                 >
                   កែប្រែ
                 </button>
@@ -101,18 +106,20 @@ export default function CategoryPage() {
                 </button>
               </div>
             ))}
-          </div>
+          </>
         )}
+        </div>
       </main>
 
-      {/* Floating add button */}
-      <button
-        onClick={() => setAddingNew(true)}
-        className="fixed bottom-6 right-6 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-gray-900 text-white shadow-xl hover:bg-gray-700 transition text-2xl"
-        aria-label="បន្ថែមប្រភេទ"
-      >
-        +
-      </button>
+      <div className="fixed bottom-0 left-0 right-0 z-20 bg-white border-t border-gray-200 px-4 py-3">
+        <button
+          onClick={() => setAddingNew(true)}
+          className="w-full flex items-center justify-center gap-2 rounded-2xl bg-gray-900 py-4 text-sm font-semibold text-white hover:bg-gray-700 transition"
+        >
+          <span className="text-xl font-bold">+</span>
+          បន្ថែមប្រភេទថ្មី
+        </button>
+      </div>
 
       {addingNew && (
         <BottomSheet title="ប្រភេទថ្មី" onClose={() => setAddingNew(false)}>

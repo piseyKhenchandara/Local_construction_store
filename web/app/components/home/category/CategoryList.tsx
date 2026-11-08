@@ -22,7 +22,7 @@ export default function CategoryList({ categories, onSelect }: Props) {
         <button
           key={cat.id}
           onClick={() => onSelect(cat)}
-          className="flex cursor-pointer items-center gap-3 rounded-2xl bg-white p-3 border border-gray-200 shadow-sm transition hover:shadow-md active:scale-[0.98] w-full text-left"
+          className="flex cursor-pointer items-center gap-3 rounded-2xl bg-gray-900 p-3 shadow-sm transition hover:bg-gray-700 active:scale-[0.98] w-full text-left"
         >
           <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-gray-100">
             {cat.image ? (
@@ -32,10 +32,9 @@ export default function CategoryList({ categories, onSelect }: Props) {
             )}
           </div>
           <div className="flex-1 min-w-0">
-            <p className="font-semibold text-gray-900">{cat.name}</p>
+            <p className="font-semibold text-white">{cat.name}</p>
             <p className="text-xs text-gray-400">{cat._count?.products ?? 0} ផលិតផល</p>
           </div>
-          <span className="text-gray-400 text-lg">›</span>
         </button>
       ))}
     </div>
