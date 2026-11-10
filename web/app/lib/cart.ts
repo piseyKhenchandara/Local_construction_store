@@ -4,6 +4,7 @@ export type CartItem = {
   productImage: string;
   code: string;
   price: number;
+  currency?: "USD" | "KHR";
   qty: number;
 };
 

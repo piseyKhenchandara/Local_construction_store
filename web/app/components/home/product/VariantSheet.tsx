@@ -6,7 +6,7 @@ type Product = {
   id: string;
   name: string;
   images: { id: string; url: string }[];
-  codes?: { id?: string; code: string; price: number }[];
+  codes?: { id?: string; code: string; price: number; currency?: "USD" | "KHR" }[];
 };
 
 type Props = {
@@ -53,6 +53,7 @@ export default function VariantSheet({ product, onSelect, onClose }: Props) {
                       productImage: imageUrl ?? "",
                       code: c.code,
                       price: c.price,
+                      currency: c.currency,
                       qty: 1,
                     });
                     onClose();
@@ -60,7 +61,7 @@ export default function VariantSheet({ product, onSelect, onClose }: Props) {
                   className="flex items-center justify-between rounded-2xl border border-black/10 bg-gray-50 px-4 py-3 text-left transition hover:bg-gray-100 active:scale-[0.98]"
                 >
                   <span className="text-base font-medium text-gray-900">{c.code}</span>
-                  <span className="text-base font-bold text-gray-900">${c.price.toFixed(2)}</span>
+                  <span className="text-base font-bold text-gray-900">{c.currency === "KHR" ? `${c.price.toLocaleString()}៛` : `$${c.price.toFixed(2)}`}</span>
                 </button>
               ))
             ) : (

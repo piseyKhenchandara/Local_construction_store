@@ -29,7 +29,7 @@ export default function ProductForm({ product, categoryId, onSuccess, onCancel }
 
   const [name, setName] = useState<string>(draft?.name ?? product?.name ?? "");
   const [codes, setCodes] = useState<ProductCode[]>(
-    draft?.codes ?? (product?.codes?.length ? product.codes : [{ code: "", price: 0 }])
+    draft?.codes ?? (product?.codes?.length ? product.codes : [{ code: "", price: 0, currency: "USD" }])
   );
   const [imageUrls, setImageUrls] = useState<string[]>(
     draft?.imageUrls ?? product?.images.map((img) => img.url) ?? [],
@@ -69,7 +69,7 @@ export default function ProductForm({ product, categoryId, onSuccess, onCancel }
     setSaving(true);
     const body: Record<string, unknown> = {
       name,
-      codes: codes.filter((c) => c.code.trim()).map((c) => ({ code: c.code.trim(), price: Number(c.price) })),
+      codes: codes.filter((c) => c.code.trim()).map((c) => ({ code: c.code.trim(), price: Number(c.price), currency: c.currency ?? "USD" })),
       images: imageUrls,
     };
     if (categoryId) body.categoryId = categoryId;
@@ -134,14 +134,26 @@ export default function ProductForm({ product, categoryId, onSuccess, onCancel }
                     onChange={(e) => setCodes((prev) => prev.map((r, j) => j === i ? { ...r, code: e.target.value } : r))}
                     className="flex-1 rounded-lg border border-gray-300 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:bg-white transition"
                   />
+                  <div className="flex rounded-lg border border-gray-300 overflow-hidden shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setCodes((prev) => prev.map((r, j) => j === i ? { ...r, currency: "USD" } : r))}
+                      className={`px-2 py-2.5 text-xs font-bold transition ${(row.currency ?? "USD") === "USD" ? "bg-gray-900 text-white" : "bg-gray-50 text-gray-500"}`}
+                    >$</button>
+                    <button
+                      type="button"
+                      onClick={() => setCodes((prev) => prev.map((r, j) => j === i ? { ...r, currency: "KHR" } : r))}
+                      className={`px-2 py-2.5 text-xs font-bold transition ${row.currency === "KHR" ? "bg-gray-900 text-white" : "bg-gray-50 text-gray-500"}`}
+                    >៛</button>
+                  </div>
                   <input
                     type="number"
                     placeholder="តម្លៃ"
-                    step="0.01"
+                    step={row.currency === "KHR" ? "1" : "0.01"}
                     min="0"
                     value={row.price || ""}
                     onChange={(e) => setCodes((prev) => prev.map((r, j) => j === i ? { ...r, price: parseFloat(e.target.value) || 0 } : r))}
-                    className="w-28 rounded-lg border border-gray-300 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:bg-white transition"
+                    className="w-24 rounded-lg border border-gray-300 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:bg-white transition"
                   />
                   {codes.length > 1 && (
                     <button
@@ -157,7 +169,7 @@ export default function ProductForm({ product, categoryId, onSuccess, onCancel }
                   {i === codes.length - 1 && (
                     <button
                       type="button"
-                      onClick={() => setCodes((prev) => [...prev, { code: "", price: 0 }])}
+                      onClick={() => setCodes((prev) => [...prev, { code: "", price: 0, currency: "USD" }])}
                       className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-gray-300 bg-gray-50 text-white bg-green-500 cursor-pointer transition text-lg font-medium"
                     >
                       +

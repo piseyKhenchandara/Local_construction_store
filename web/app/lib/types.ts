@@ -2,6 +2,7 @@ export type ProductCode = {
   id?: string;
   code: string;
   price: number;
+  currency?: "USD" | "KHR";
 };
 
 export type Product = {

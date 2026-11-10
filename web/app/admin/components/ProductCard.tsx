@@ -25,7 +25,7 @@ export default function ProductCard({ product, onEdit, onDelete }: Props) {
         <div className="mt-1 flex flex-col gap-0.5">
           {product.codes?.length ? (
             product.codes.map((c) => (
-              <p key={c.id ?? c.code} className="text-xs text-gray-500">{c.code} — ${c.price.toFixed(2)}</p>
+              <p key={c.id ?? c.code} className="text-xs text-gray-500">{c.code} — {c.currency === "KHR" ? `${c.price.toLocaleString()}៛` : `$${c.price.toFixed(2)}`}</p>
             ))
           ) : (
             <p className="text-xs text-gray-400">គ្មានលេខកូដ</p>
