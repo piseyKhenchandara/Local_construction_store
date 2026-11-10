@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import logo from "@/app/assets/logo.png";
+import logo from "@/app/assets/logo.webp";
 
 export default function LoginPage() {
   const router = useRouter();
