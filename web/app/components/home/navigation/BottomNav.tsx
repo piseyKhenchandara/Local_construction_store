@@ -1,7 +1,7 @@
 "use client";
 
 import { ReactNode } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 type Tab = "products" | "cart" | "history" | "profile";
 
@@ -49,25 +49,22 @@ const tabs: { key: Tab; label: string; href: string; icon: ReactNode }[] = [
 ];
 
 export default function BottomNav({ active }: Props) {
-  const router = useRouter();
-
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-30 flex justify-center pb-4 px-3">
       <div className="flex w-full max-w-2xl rounded-full bg-gray-900 shadow-lg px-2 py-2">
         {tabs.map((tab) => {
           const isActive = active === tab.key;
           return (
-            <button
+            <Link
               key={tab.key}
-              type="button"
-              onClick={() => router.push(tab.href)}
+              href={tab.href}
               className="relative flex flex-col items-center justify-center flex-1 transition-all duration-200"
             >
               <div className={`flex flex-col items-center justify-center gap-0.5 px-4 py-1.5 rounded-full ${isActive ? "bg-white" : ""}`}>
                 <div className={`h-6 w-6 ${isActive ? "text-gray-900" : "text-white"}`}>{tab.icon}</div>
                 <span className={`text-[10px] font-semibold ${isActive ? "text-gray-900" : "text-white/60"}`}>{tab.label}</span>
               </div>
-            </button>
+            </Link>
           );
         })}
       </div>
