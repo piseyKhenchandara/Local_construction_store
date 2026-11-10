@@ -1,5 +1,7 @@
 import { ReactNode } from "react";
 
+export const dynamicParams = true;
+
 export async function generateStaticParams() {
   try {
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/category`);
