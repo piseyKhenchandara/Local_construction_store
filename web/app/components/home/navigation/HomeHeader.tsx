@@ -20,7 +20,7 @@ const HomeHeader = ({ q, onSearch, onLogoClick, backLabel, backImage, cartCount,
 
   return (
     <header className="sticky top-0 z-10 border-b border-black/5 bg-white/70 backdrop-blur-xl backdrop-saturate-150">
-      <div className="mx-auto flex max-w-2xl items-center gap-3 px-5 py-3">
+      <div className={`mx-auto flex max-w-2xl items-center px-5 py-3 ${inlineSearch ? "gap-3" : "justify-between"}`}>
         <a
           href="/"
           onClick={(e) => { if (onLogoClick) { e.preventDefault(); onLogoClick(); } }}
