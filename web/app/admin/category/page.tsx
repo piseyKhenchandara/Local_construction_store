@@ -6,6 +6,7 @@ import Image from "next/image";
 import { authHeaders } from "../../lib/api";
 import BottomSheet from "../components/BottomSheet";
 import CategoryForm from "./category-form";
+import LoadingSpinner from "../../components/LoadingSpinner";
 import type { Category } from "../../lib/types";
 
 const API = process.env.NEXT_PUBLIC_API_URL;
@@ -40,13 +41,7 @@ export default function CategoryPage() {
     await fetchCategories();
   }
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p className="text-gray-400 text-sm">កំពុងផ្ទុក...</p>
-      </div>
-    );
-  }
+  if (loading) return <LoadingSpinner />;
 
   return (
     <div className="min-h-screen">

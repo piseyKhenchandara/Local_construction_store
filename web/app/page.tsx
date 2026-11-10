@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import HomeHeader from "./components/home/navigation/HomeHeader";
 import BottomNav from "./components/home/navigation/BottomNav";
 import CategoryList from "./components/home/category/CategoryList";
-import { CategorySkeleton } from "./components/home/product/ProductList";
+import LoadingSpinner from "./components/LoadingSpinner";
 import { CartItem, getCart } from "./lib/cart";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -32,6 +32,8 @@ export default function Home() {
       .finally(() => setLoadingCats(false));
   }, []);
 
+  if (loadingCats) return <LoadingSpinner />;
+
   const filteredCategories = categories.filter((c) => c.name.toLowerCase().includes(search.toLowerCase()));
   const cartCount = cart.reduce((s, i) => s + i.qty, 0);
 
@@ -45,9 +47,7 @@ export default function Home() {
       />
 
       <main className="mx-auto max-w-2xl px-5 pb-36 pt-6">
-        {loadingCats ? (
-          <CategorySkeleton />
-        ) : !filteredCategories.length ? (
+        {!filteredCategories.length ? (
           <div className="rounded-2xl bg-white py-20 text-center text-gray-400 shadow-sm">រកមិនឃើញប្រភេទ។</div>
         ) : (
           <CategoryList

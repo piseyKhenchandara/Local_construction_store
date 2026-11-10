@@ -3,6 +3,7 @@
 import { useEffect, useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import ProductForm from "../product-form";
+import LoadingSpinner from "../../../components/LoadingSpinner";
 import type { Product } from "../../../lib/types";
 
 const API = process.env.NEXT_PUBLIC_API_URL;
@@ -23,7 +24,7 @@ function EditProductContent() {
       .finally(() => setLoading(false));
   }, [id, router]);
 
-  if (loading) return <div className="min-h-screen flex items-center justify-center">កំពុងផ្ទុក...</div>;
+  if (loading) return <LoadingSpinner />;
   if (!product) return <div className="min-h-screen flex items-center justify-center">រកមិនឃើញផលិតផល</div>;
 
   return <ProductForm product={product} />;

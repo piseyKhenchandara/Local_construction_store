@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import HomeHeader from "../../components/home/navigation/HomeHeader";
 import BottomNav from "../../components/home/navigation/BottomNav";
-import ProductList, { Product, ProductListSkeleton } from "../../components/home/product/ProductList";
+import ProductList, { Product } from "../../components/home/product/ProductList";
+import LoadingSpinner from "../../components/LoadingSpinner";
 import VariantSheet from "../../components/home/product/VariantSheet";
 import { CartItem, getCart, saveCart } from "../../lib/cart";
 
@@ -77,7 +78,7 @@ export default function CategoryPage() {
 
       <main className="mx-auto max-w-2xl px-5 pb-36 pt-6">
         {loading ? (
-          <ProductListSkeleton />
+          <LoadingSpinner />
         ) : !filteredProducts.length ? (
           <div className="rounded-2xl bg-white py-20 text-center text-gray-400 shadow-sm">រកមិនឃើញផលិតផល។</div>
         ) : (

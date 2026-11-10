@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
-import logo from "@/app/assets/logo.png";
+import LoadingSpinner from "../../components/LoadingSpinner";
 import ProductForm from "../product/product-form";
 import ProductCard from "../components/ProductCard";
 import BottomSheet from "../components/BottomSheet";
@@ -14,13 +14,7 @@ const API = process.env.NEXT_PUBLIC_API_URL;
 
 export default function ProductsPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen flex items-center justify-center">
-          <p className="text-gray-400 text-sm">កំពុងផ្ទុក...</p>
-        </div>
-      }
-    >
+    <Suspense fallback={<LoadingSpinner />}>
       <ProductsPageContent />
     </Suspense>
   );
@@ -70,13 +64,7 @@ function ProductsPageContent() {
     p.name.toLowerCase().includes(search.toLowerCase())
   );
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p className="text-gray-400 text-sm">កំពុងផ្ទុក...</p>
-      </div>
-    );
-  }
+  if (loading) return <LoadingSpinner />;
 
   return (
     <div className="min-h-screen">
