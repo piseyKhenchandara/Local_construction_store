@@ -32,8 +32,6 @@ export default function Home() {
       .finally(() => setLoadingCats(false));
   }, []);
 
-  if (loadingCats) return <LoadingSpinner />;
-
   const filteredCategories = categories.filter((c) => c.name.toLowerCase().includes(search.toLowerCase()));
   const cartCount = cart.reduce((s, i) => s + i.qty, 0);
 
@@ -48,7 +46,9 @@ export default function Home() {
       />
 
       <main className="mx-auto max-w-2xl px-5 pb-36 pt-6">
-        {!filteredCategories.length ? (
+        {loadingCats ? (
+          <LoadingSpinner />
+        ) : !filteredCategories.length ? (
           <div className="rounded-2xl bg-white py-20 text-center text-gray-400 shadow-sm">រកមិនឃើញប្រភេទ។</div>
         ) : (
           <CategoryList

@@ -64,7 +64,6 @@ function ProductsPageContent() {
     p.name.toLowerCase().includes(search.toLowerCase())
   );
 
-  if (loading) return <LoadingSpinner />;
 
   return (
     <div className="min-h-screen">
@@ -105,6 +104,7 @@ function ProductsPageContent() {
       </header>
 
       <main className="mx-auto max-w-3xl px-4 py-6 pb-24">
+        {loading ? <LoadingSpinner /> : <>
         <p className="mb-4 text-xs font-medium text-gray-400 uppercase tracking-wide">
           ផលិតផលទាំងអស់ ({filtered.length})
         </p>
@@ -118,6 +118,7 @@ function ProductsPageContent() {
             />
           ))}
         </div>
+        </>}
       </main>
 
       <div className="fixed bottom-0 left-0 right-0 z-20 bg-white border-t border-gray-200 px-4 py-3">

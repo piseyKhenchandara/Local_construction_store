@@ -23,7 +23,7 @@ function DeleteCategoryModal({ category, onCancel, onConfirm }: { category: Cate
               <path d="M9 6V4h6v2" />
             </svg>
           </div>
-          <h3 className="text-center text-lg font-bold text-gray-900 mb-1">លុបប្រភេទ</h3>
+         
           <p className="text-center text-sm text-gray-500 mb-6">
             តើអ្នកប្រាកដចង់លុប <span className="font-semibold text-gray-800">"{category.name}"</span> មែនទេ? ផលិតផលនឹងមិនត្រូវលុបទេ។
           </p>
@@ -75,7 +75,6 @@ export default function CategoryPage() {
     await fetchCategories();
   }
 
-  if (loading) return <LoadingSpinner />;
 
   return (
     <div className="min-h-screen">
@@ -94,6 +93,7 @@ export default function CategoryPage() {
       </header>
 
       <main className="mx-auto max-w-3xl px-4 py-6 pb-24">
+        {loading ? <LoadingSpinner /> : <>
         <p className="mb-4 text-xs font-medium text-gray-400 uppercase tracking-wide">
           ប្រភេទទាំងអស់ ({categories.length})
         </p>
@@ -138,6 +138,7 @@ export default function CategoryPage() {
           </>
         )}
         </div>
+        </>}
       </main>
 
       <div className="fixed bottom-0 left-0 right-0 z-20 bg-white border-t border-gray-200 px-4 py-3">

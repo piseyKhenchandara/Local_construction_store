@@ -77,9 +77,7 @@ export default function CategoryPage() {
       />
 
       <main className="mx-auto max-w-2xl px-5 pb-36 pt-6">
-        {loading ? (
-          <LoadingSpinner />
-        ) : !filteredProducts.length ? (
+        {loading ? <LoadingSpinner /> : !filteredProducts.length ? (
           <div className="rounded-2xl bg-white py-20 text-center text-gray-400 shadow-sm">រកមិនឃើញផលិតផល។</div>
         ) : (
           <ProductList products={filteredProducts} onAdd={addToCart} />

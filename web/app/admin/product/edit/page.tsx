@@ -24,7 +24,11 @@ function EditProductContent() {
       .finally(() => setLoading(false));
   }, [id, router]);
 
-  if (loading) return <LoadingSpinner />;
+  if (loading) return (
+    <div className="min-h-screen bg-[#f5f5f7]">
+      <LoadingSpinner />
+    </div>
+  );
   if (!product) return <div className="min-h-screen flex items-center justify-center">រកមិនឃើញផលិតផល</div>;
 
   return <ProductForm product={product} />;
