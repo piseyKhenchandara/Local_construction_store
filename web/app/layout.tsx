@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Noto_Sans_Khmer } from "next/font/google";
 import "./globals.css";
+import PWAInstallPrompt from "./components/PWAInstallPrompt";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -43,7 +44,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <link rel="apple-touch-icon" href="/icons/icon-180x180.png" />
         <meta name="mobile-web-app-capable" content="yes" />
       </head>
-      <body className={`min-h-full flex flex-col ${notoSansKhmer.className}`}>{children}</body>
+      <body className={`min-h-full flex flex-col ${notoSansKhmer.className}`}>
+        {children}
+        <PWAInstallPrompt />
+      </body>
     </html>
   );
 }
