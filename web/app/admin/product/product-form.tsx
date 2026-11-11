@@ -126,24 +126,25 @@ export default function ProductForm({ product, categoryId, onSuccess, onCancel }
             <label className="text-sm font-medium text-gray-700 mb-2 block">កូដ &amp; តម្លៃ</label>
             <div className="flex flex-col gap-2">
               {codes.map((row, i) => (
-                <div key={i} className="flex items-center gap-2">
+                <div key={i} className="flex flex-col gap-1.5 rounded-xl border border-gray-200 bg-gray-50 p-2">
                   <input
                     type="text"
                     placeholder="កូដ (ឧ. RED-L)"
                     value={row.code}
                     onChange={(e) => setCodes((prev) => prev.map((r, j) => j === i ? { ...r, code: e.target.value } : r))}
-                    className="flex-1 rounded-lg border border-gray-300 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:bg-white transition"
+                    className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition"
                   />
+                  <div className="flex items-center gap-2">
                   <div className="flex rounded-lg border border-gray-300 overflow-hidden shrink-0">
                     <button
                       type="button"
                       onClick={() => setCodes((prev) => prev.map((r, j) => j === i ? { ...r, currency: "USD" } : r))}
-                      className={`px-2 py-2.5 text-xs font-bold transition ${(row.currency ?? "USD") === "USD" ? "bg-gray-900 text-white" : "bg-gray-50 text-gray-500"}`}
+                      className={`px-2 py-2 text-xs font-bold transition ${(row.currency ?? "USD") === "USD" ? "bg-gray-900 text-white" : "bg-white text-gray-500"}`}
                     >$</button>
                     <button
                       type="button"
                       onClick={() => setCodes((prev) => prev.map((r, j) => j === i ? { ...r, currency: "KHR" } : r))}
-                      className={`px-2 py-2.5 text-xs font-bold transition ${row.currency === "KHR" ? "bg-gray-900 text-white" : "bg-gray-50 text-gray-500"}`}
+                      className={`px-2 py-2 text-xs font-bold transition ${row.currency === "KHR" ? "bg-gray-900 text-white" : "bg-white text-gray-500"}`}
                     >៛</button>
                   </div>
                   <input
@@ -153,13 +154,13 @@ export default function ProductForm({ product, categoryId, onSuccess, onCancel }
                     min="0"
                     value={row.price || ""}
                     onChange={(e) => setCodes((prev) => prev.map((r, j) => j === i ? { ...r, price: parseFloat(e.target.value) || 0 } : r))}
-                    className="w-24 rounded-lg border border-gray-300 bg-gray-50 px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:bg-white transition"
+                    className="flex-1 min-w-0 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition"
                   />
                   {codes.length > 1 && (
                     <button
                       type="button"
                       onClick={() => setCodes((prev) => prev.filter((_, j) => j !== i))}
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-red-200 text-white cursor-pointer transition bg-red-500"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-red-500 text-white transition"
                     >
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
                         <path d="M18 6L6 18M6 6l12 12" />
@@ -170,11 +171,12 @@ export default function ProductForm({ product, categoryId, onSuccess, onCancel }
                     <button
                       type="button"
                       onClick={() => setCodes((prev) => [...prev, { code: "", price: 0, currency: "USD" }])}
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-gray-300 bg-gray-50 text-white bg-green-500 cursor-pointer transition text-lg font-medium"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-green-500 text-white transition text-lg font-medium"
                     >
                       +
                     </button>
                   )}
+                  </div>
                 </div>
               ))}
             </div>
