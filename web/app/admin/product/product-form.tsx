@@ -126,15 +126,14 @@ export default function ProductForm({ product, categoryId, onSuccess, onCancel }
             <label className="text-sm font-medium text-gray-700 mb-2 block">កូដ &amp; តម្លៃ</label>
             <div className="flex flex-col gap-2">
               {codes.map((row, i) => (
-                <div key={i} className="flex flex-col gap-1.5 rounded-xl border border-gray-200 bg-gray-50 p-2">
+                <div key={i} className="flex items-center gap-1.5">
                   <input
                     type="text"
-                    placeholder="កូដ (ឧ. RED-L)"
+                    placeholder="កូដ"
                     value={row.code}
                     onChange={(e) => setCodes((prev) => prev.map((r, j) => j === i ? { ...r, code: e.target.value } : r))}
-                    className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition"
+                    className="w-20 rounded-lg border border-gray-300 bg-gray-50 px-2 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:bg-white transition"
                   />
-                  <div className="flex items-center gap-2">
                   <div className="flex rounded-lg border border-gray-300 overflow-hidden shrink-0">
                     <button
                       type="button"
@@ -154,7 +153,7 @@ export default function ProductForm({ product, categoryId, onSuccess, onCancel }
                     min="0"
                     value={row.price || ""}
                     onChange={(e) => setCodes((prev) => prev.map((r, j) => j === i ? { ...r, price: parseFloat(e.target.value) || 0 } : r))}
-                    className="flex-1 min-w-0 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 transition"
+                    className="w-20 rounded-lg border border-gray-300 bg-gray-50 px-2 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:bg-white transition"
                   />
                   {codes.length > 1 && (
                     <button
@@ -176,7 +175,6 @@ export default function ProductForm({ product, categoryId, onSuccess, onCancel }
                       +
                     </button>
                   )}
-                  </div>
                 </div>
               ))}
             </div>
