@@ -98,46 +98,46 @@ export default function CategoryPage() {
           ប្រភេទទាំងអស់ ({categories.length})
         </p>
 
-        <div className="flex flex-col gap-3">
-          {!categories.length ? (
+        {!categories.length ? (
           <div className="rounded-3xl bg-white py-20 text-center text-gray-400 shadow-sm">
             មិនទាន់មានប្រភេទទេ។
           </div>
         ) : (
-          <>
+          <div className="grid grid-cols-2 gap-3">
             {categories.map((c) => (
-              <div key={c.id} className="flex items-center gap-3 rounded-2xl bg-gray-900 p-3 shadow-sm hover:bg-gray-700 active:scale-[0.98] transition-all cursor-pointer">
+              <div key={c.id} className="flex flex-col rounded-2xl bg-gray-900 overflow-hidden shadow-sm">
                 <button
                   onClick={() => router.push(`/admin/products?categoryId=${c.id}&categoryName=${encodeURIComponent(c.name)}`)}
-                  className="flex items-center gap-3 flex-1 min-w-0 text-left"
+                  className="relative w-full aspect-square bg-gray-800"
                 >
-                  {c.image && (
-                    <div className="relative w-14 h-14 shrink-0 rounded-xl overflow-hidden border border-gray-100">
-                      <Image src={c.image} alt={c.name} fill className="object-cover" sizes="56px" />
-                    </div>
+                  {c.image ? (
+                    <Image src={c.image} alt={c.name} fill className="object-cover" sizes="50vw" />
+                  ) : (
+                    <div className="flex h-full items-center justify-center text-xs text-gray-400">គ្មាន</div>
                   )}
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-white truncate">{c.name}</p>
-                    <p className="text-xs text-gray-400">{c._count?.products ?? 0} ផលិតផល</p>
-                  </div>
                 </button>
-                <button
-                  onClick={() => setEditingCategory(c)}
-                  className="rounded-lg border border-gray-600 px-3 py-2 text-sm text-white hover:bg-gray-700 transition"
-                >
-                  កែប្រែ
-                </button>
-                <button
-                  onClick={() => setDeletingCategory(c)}
-                  className="rounded-lg bg-red-500 px-3 py-2 text-sm text-white hover:bg-red-600 transition"
-                >
-                  លុប
-                </button>
+                <div className="px-3 py-2">
+                  <p className="font-semibold text-white text-sm truncate">{c.name}</p>
+                  <p className="text-xs text-gray-400">{c._count?.products ?? 0} ផលិតផល</p>
+                </div>
+                <div className="flex gap-2 px-3 pb-3">
+                  <button
+                    onClick={() => setEditingCategory(c)}
+                    className="flex-1 rounded-lg border border-gray-600 py-1.5 text-xs text-white hover:bg-gray-700 transition"
+                  >
+                    កែប្រែ
+                  </button>
+                  <button
+                    onClick={() => setDeletingCategory(c)}
+                    className="flex-1 rounded-lg bg-red-500 py-1.5 text-xs text-white hover:bg-red-600 transition"
+                  >
+                    លុប
+                  </button>
+                </div>
               </div>
             ))}
-          </>
+          </div>
         )}
-        </div>
         </>}
       </main>
 
