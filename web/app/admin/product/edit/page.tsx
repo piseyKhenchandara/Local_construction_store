@@ -4,6 +4,7 @@ import { useEffect, useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import ProductForm from "../product-form";
 import LoadingSpinner from "../../../components/LoadingSpinner";
+import { authHeaders } from "../../../lib/api";
 import type { Product } from "../../../lib/types";
 
 const API = process.env.NEXT_PUBLIC_API_URL;
@@ -18,7 +19,7 @@ function EditProductContent() {
   useEffect(() => {
     if (!localStorage.getItem("token")) { router.push("/login"); return; }
     if (!id) { router.push("/admin/category"); return; }
-    fetch(`${API}/product/${id}`)
+    fetch(`${API}/product/${id}/admin`, { headers: authHeaders() })
       .then((r) => r.json())
       .then(setProduct)
       .finally(() => setLoading(false));

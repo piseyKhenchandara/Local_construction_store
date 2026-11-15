@@ -1,24 +1,53 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { getHistory, HistoryEntry } from "../../../lib/cart";
+
+type HistoryItem = {
+  productId: string;
+  productName: string;
+  productImage: string;
+  code: string;
+  price: number;
+  currency?: string;
+  qty: number;
+};
+
+type HistoryEntry = {
+  id: string;
+  total: number;
+  createdAt: string;
+  items: HistoryItem[];
+};
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+function splitTotals(items: HistoryItem[]): string {
+  const usd = items.filter((i) => i.currency !== "KHR").reduce((s, i) => s + i.price * i.qty, 0);
+  const khr = items.filter((i) => i.currency === "KHR").reduce((s, i) => s + i.price * i.qty, 0);
+  const parts = [];
+  if (usd > 0) parts.push(`$${usd.toFixed(2)}`);
+  if (khr > 0) parts.push(`${khr.toLocaleString()}៛`);
+  return parts.join(" + ") || "$0.00";
+}
 
 export default function HistoryView() {
   const [entries, setEntries] = useState<HistoryEntry[]>([]);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
-    const history = getHistory();
-    history.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-    setEntries(history);
+    fetch(`${API_URL}/order`)
+      .then((r) => r.json())
+      .then((data: HistoryEntry[]) => setEntries(data))
+      .catch(() => setEntries([]));
   }, []);
 
   const toggle = (id: string) => setExpanded((prev) => ({ ...prev, [id]: !prev[id] }));
 
   const byDay: Record<string, HistoryEntry[]> = {};
   for (const entry of entries) {
-    if (!byDay[entry.date]) byDay[entry.date] = [];
-    byDay[entry.date].push(entry);
+    const day = entry.createdAt.slice(0, 10);
+    if (!byDay[day]) byDay[day] = [];
+    byDay[day].push(entry);
   }
   const days = Object.keys(byDay).sort((a, b) => b.localeCompare(a));
 
@@ -34,12 +63,13 @@ export default function HistoryView() {
         <div className="flex flex-col gap-5">
           {days.map((day) => {
             const dayEntries = byDay[day];
-            const dayTotal = dayEntries.reduce((s, e) => s + e.total, 0);
+            const dayAllItems = dayEntries.flatMap((e) => e.items);
+            const dayTotal = splitTotals(dayAllItems);
             return (
               <div key={day} className="rounded-2xl bg-white shadow-sm border border-gray-200 overflow-hidden">
                 <div className="flex items-center justify-between px-4 py-3 bg-gray-900">
                   <p className="text-sm font-bold text-white">{day}</p>
-                  <p className="text-sm font-bold text-gray-300">សរុប: ${dayTotal.toFixed(2)}</p>
+                  <p className="text-sm font-bold text-gray-300">សរុប: {dayTotal}</p>
                 </div>
                 <div className="flex flex-col gap-2 p-3">
                   {dayEntries.map((entry) => (
@@ -54,7 +84,7 @@ export default function HistoryView() {
                             {new Date(entry.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                           </p>
                           <p className="text-sm text-gray-600 mt-0.5">
-                            {entry.items.length} ទំនិញ — <span className="font-semibold text-gray-900">${entry.total.toFixed(2)}</span>
+                            {entry.items.length} ទំនិញ — <span className="font-semibold text-gray-900">{splitTotals(entry.items)}</span>
                           </p>
                         </div>
                         <svg
@@ -66,19 +96,17 @@ export default function HistoryView() {
                         </svg>
                       </button>
                       {expanded[entry.id] && (
-                        <div className="border-t border-gray-100 px-4 pb-4 pt-3">
-                          <div className="grid grid-cols-4 gap-1 mb-2">
-                            <p className="text-xs text-gray-400">ឈ្មោះ</p>
-                            <p className="text-xs text-gray-400 text-center">បរិមាណ</p>
-                            <p className="text-xs text-gray-400 text-center">តម្លៃ</p>
-                            <p className="text-xs text-gray-400 text-right">សរុប</p>
-                          </div>
+                        <div className="border-t border-gray-100 px-4 pb-4 pt-3 flex flex-col gap-2">
                           {entry.items.map((item) => (
-                            <div key={`${item.productId}-${item.code}`} className="grid grid-cols-4 gap-1 py-1 border-t border-gray-50">
-                              <p className="text-sm font-semibold text-gray-900 truncate">{item.productName}{item.code ? ` (${item.code})` : ""}</p>
-                              <p className="text-sm text-gray-600 text-center">{item.qty}</p>
-                              <p className="text-sm text-gray-600 text-center">${item.price.toFixed(2)}</p>
-                              <p className="text-sm font-bold text-gray-900 text-right">${(item.price * item.qty).toFixed(2)}</p>
+                            <div key={`${item.productId}-${item.code}`} className="flex items-start justify-between gap-3 border-t border-gray-50 pt-2 first:border-0 first:pt-0">
+                              <div className="flex-1 min-w-0">
+                                <p className="text-sm font-semibold text-gray-900">{item.productName}</p>
+                                {item.code && <p className="text-xs text-gray-400 mt-0.5">{item.code}</p>}
+                              </div>
+                              <div className="shrink-0 text-right">
+                                <p className="text-sm font-bold text-gray-900">{item.currency === "KHR" ? `${(item.price * item.qty).toLocaleString()}៛` : `$${(item.price * item.qty).toFixed(2)}`}</p>
+                                <p className="text-xs text-gray-400">{item.qty} × {item.currency === "KHR" ? `${item.price.toLocaleString()}៛` : `$${item.price.toFixed(2)}`}</p>
+                              </div>
                             </div>
                           ))}
                         </div>

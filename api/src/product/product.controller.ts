@@ -26,6 +26,12 @@ export class ProductController {
     return this.productService.findOne(id);
   }
 
+  @Get(':id/admin')
+  @UseGuards(AdminGuard)
+  findOneAdmin(@Param() { id }: IdParamDto) {
+    return this.productService.findOne(id, true);
+  }
+
   @Patch(':id')
   @UseGuards(AdminGuard)
   update(@Param() { id }: IdParamDto, @Body() updateProductDto: UpdateProductDto) {

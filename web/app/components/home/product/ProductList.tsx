@@ -28,32 +28,34 @@ export default function ProductList({ products, onAdd }: Props) {
 function ProductCard({ product, onAdd }: { product: Product; onAdd: () => void }) {
   const imageUrl = product.images[0]?.url;
   return (
-    <div className="flex items-center gap-3 rounded-2xl bg-white p-3 border border-gray-200 shadow-sm">
-      <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-gray-100">
+    <div onClick={onAdd} className="flex items-center gap-3 rounded-2xl bg-white p-3 border border-gray-200 shadow-sm cursor-pointer active:scale-[0.98] transition-transform">
+      <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-gray-100">
         {imageUrl ? (
-          <Image src={imageUrl} alt={product.name} fill sizes="64px" className="object-cover" />
+          <Image src={imageUrl} alt={product.name} fill sizes="96px" className="object-cover" />
         ) : (
           <div className="flex h-full items-center justify-center text-xs text-gray-400">គ្មាន</div>
         )}
       </div>
       <div className="flex-1 min-w-0">
         <p className="font-semibold text-gray-900 truncate">{product.name}</p>
-        <div className="mt-1 flex flex-col gap-0.5">
+        <div className="mt-2 flex flex-wrap gap-1.5">
           {product.codes?.length ? (
-            product.codes.map((c) => (
-              <p key={c.id} className="text-xs text-gray-500">{c.code} — {c.currency === "KHR" ? `${c.price.toLocaleString()}៛` : `$${c.price.toFixed(2)}`}</p>
-            ))
+            <>
+              {product.codes.slice(0, 2).map((c) => (
+                <span key={c.id} className="inline-flex flex-col rounded-lg border border-gray-200 bg-gray-50 px-2 py-1">
+                  <span className="text-[11px] font-semibold text-gray-800 leading-tight">{c.code}</span>
+                  <span className="text-[11px] text-gray-500 leading-tight">{c.currency === "KHR" ? `${c.price.toLocaleString()}៛` : `$${c.price.toFixed(2)}`}</span>
+                </span>
+              ))}
+              {product.codes.length > 2 && (
+                <span className="inline-flex items-center rounded-lg border border-gray-200 bg-gray-50 px-2 py-1 text-[11px] text-gray-400">+{product.codes.length - 2}</span>
+              )}
+            </>
           ) : (
             <p className="text-xs text-gray-400">គ្មានលេខកូដ</p>
           )}
         </div>
       </div>
-      <button
-        onClick={onAdd}
-        className="shrink-0 flex h-8 w-8 items-center justify-center rounded-full bg-gray-900 text-white text-lg hover:bg-gray-700 transition active:scale-95"
-      >
-        +
-      </button>
     </div>
   );
 }

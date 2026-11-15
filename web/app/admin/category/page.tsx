@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { authHeaders } from "../../lib/api";
 import BottomSheet from "../components/BottomSheet";
+import AdminBottomNav from "../components/AdminBottomNav";
 import CategoryForm from "./category-form";
 import LoadingSpinner from "../../components/LoadingSpinner";
 import type { Category } from "../../lib/types";
@@ -25,7 +26,7 @@ function DeleteCategoryModal({ category, onCancel, onConfirm }: { category: Cate
           </div>
          
           <p className="text-center text-sm text-gray-500 mb-6">
-            តើអ្នកប្រាកដចង់លុប <span className="font-semibold text-gray-800">"{category.name}"</span> មែនទេ? ផលិតផលនឹងមិនត្រូវលុបទេ។
+            តើអ្នកប្រាកដចង់លុប <span className="font-semibold text-gray-800">&quot;{category.name}&quot;</span> មែនទេ? ផលិតផលនឹងមិនត្រូវលុបទេ។
           </p>
           <div className="flex gap-3">
             <button onClick={onCancel} className="flex-1 rounded-2xl border border-gray-200 py-3 text-sm font-medium text-gray-600 hover:bg-gray-50 transition">
@@ -80,23 +81,29 @@ export default function CategoryPage() {
     <div className="min-h-screen">
       <header className="sticky top-0 z-10 border-b border-black/5 bg-white/80 backdrop-blur-xl">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
-          <h1 className="text-lg font-bold text-gray-900">ប្រភេទផលិតផល</h1>
-          <div className="flex gap-2">
-            <button
-              onClick={() => { localStorage.removeItem("token"); router.push("/login"); }}
-              className="rounded-xl bg-red-500 px-4 py-2 text-sm font-medium text-white hover:bg-red-600 transition"
-            >
-              ចាកចេញ
-            </button>
-          </div>
+          <div className="w-9" />
+          <span className="rounded-md bg-gray-900 px-2.5 py-1 text-[11px] font-bold uppercase tracking-widest text-white">Admin</span>
+          <div className="w-9" />
         </div>
       </header>
 
       <main className="mx-auto max-w-3xl px-4 py-6 pb-24">
         {loading ? <LoadingSpinner /> : <>
-        <p className="mb-4 text-xs font-medium text-gray-400 uppercase tracking-wide">
-          ប្រភេទទាំងអស់ ({categories.length})
-        </p>
+        <div className="mb-5 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-[3px] h-5 rounded-full bg-gray-900 shrink-0" />
+            <p className="text-base font-bold text-gray-900">ប្រភេទទាំងអស់ <span className="text-gray-400 font-normal text-sm">({categories.length})</span></p>
+          </div>
+          <button
+            onClick={() => setAddingNew(true)}
+            className="flex items-center gap-1.5 rounded-xl bg-gray-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-gray-700 transition"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="h-3.5 w-3.5">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            បន្ថែម
+          </button>
+        </div>
 
         {!categories.length ? (
           <div className="rounded-3xl bg-white py-20 text-center text-gray-400 shadow-sm">
@@ -105,31 +112,44 @@ export default function CategoryPage() {
         ) : (
           <div className="grid grid-cols-2 gap-3">
             {categories.map((c) => (
-              <div key={c.id} className="flex flex-col rounded-2xl bg-gray-900 overflow-hidden shadow-sm">
+              <div key={c.id} className="flex flex-col rounded-2xl bg-white overflow-hidden shadow-sm ring-1 ring-black/5">
+                {/* Image 4:3 */}
                 <button
                   onClick={() => router.push(`/admin/products?categoryId=${c.id}&categoryName=${encodeURIComponent(c.name)}`)}
-                  className="relative w-full aspect-square bg-gray-800"
+                  className="group relative w-full overflow-hidden bg-gray-100"
+                  style={{ aspectRatio: "4/3" }}
                 >
                   {c.image ? (
-                    <Image src={c.image} alt={c.name} fill className="object-cover" sizes="50vw" />
+                    <Image src={c.image} alt={c.name} fill className="object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none" sizes="(max-width: 672px) 50vw, 336px" />
                   ) : (
-                    <div className="flex h-full items-center justify-center text-xs text-gray-400">គ្មាន</div>
+                    <div className="flex h-full items-center justify-center">
+                      <svg className="h-8 w-8 text-gray-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                        <rect x="3" y="3" width="18" height="18" rx="2" />
+                        <path d="m3 9 4-4 4 4 4-4 4 4" /><path d="m3 15 4 4 4-4 4 4 4-4" />
+                      </svg>
+                    </div>
                   )}
+                  <div className="absolute top-2 right-2 flex items-center gap-1 rounded-full bg-white/90 backdrop-blur-sm px-2 py-0.5 shadow-sm ring-1 ring-black/5">
+                    <span className="h-1.5 w-1.5 rounded-full bg-gray-900 shrink-0" />
+                    <span className="text-[11px] font-bold text-gray-900 leading-none tabular-nums">{c._count?.products ?? 0}</span>
+                  </div>
                 </button>
-                <div className="px-3 py-2">
-                  <p className="font-semibold text-white text-sm truncate">{c.name}</p>
-                  <p className="text-xs text-gray-400">{c._count?.products ?? 0} ផលិតផល</p>
+
+                {/* Text + actions */}
+                <div className="px-3 pt-2.5 pb-2">
+                  <p className="font-semibold text-gray-900 text-sm truncate">{c.name}</p>
+                  <p className="text-xs text-gray-400 mt-0.5">{c._count?.products ?? 0} ផលិតផល</p>
                 </div>
                 <div className="flex gap-2 px-3 pb-3">
                   <button
                     onClick={() => setEditingCategory(c)}
-                    className="flex-1 rounded-lg border border-gray-600 py-1.5 text-xs text-white hover:bg-gray-700 transition"
+                    className="flex-1 rounded-lg bg-green-500 py-1.5 text-xs font-medium text-white hover:bg-green-600 transition"
                   >
                     កែប្រែ
                   </button>
                   <button
                     onClick={() => setDeletingCategory(c)}
-                    className="flex-1 rounded-lg bg-red-500 py-1.5 text-xs text-white hover:bg-red-600 transition"
+                    className="flex-1 rounded-lg bg-red-500 py-1.5 text-xs font-medium text-white hover:bg-red-600 transition"
                   >
                     លុប
                   </button>
@@ -141,15 +161,8 @@ export default function CategoryPage() {
         </>}
       </main>
 
-      <div className="fixed bottom-0 left-0 right-0 z-20 bg-white border-t border-gray-200 px-4 py-3">
-        <button
-          onClick={() => setAddingNew(true)}
-          className="w-full flex items-center justify-center gap-2 rounded-2xl bg-gray-900 py-4 text-sm font-semibold text-white hover:bg-gray-700 transition"
-        >
-          <span className="text-xl font-bold">+</span>
-          បន្ថែមប្រភេទថ្មី
-        </button>
-      </div>
+
+      <AdminBottomNav active="category" />
 
       {addingNew && (
         <BottomSheet title="ប្រភេទថ្មី" onClose={() => setAddingNew(false)}>

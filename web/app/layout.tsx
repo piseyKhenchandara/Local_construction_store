@@ -46,7 +46,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className={`min-h-full flex flex-col ${notoSansKhmer.className}`}>
         {children}
-        <PWAInstallPrompt />
+        {/* <PWAInstallPrompt /> */}
       </body>
     </html>
   );

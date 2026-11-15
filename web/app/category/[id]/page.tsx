@@ -30,13 +30,15 @@ export default function CategoryPage() {
   useEffect(() => {
     setCart(getCart());
     fetch(`${API_URL}/category/${id}`)
-      .then((r) => r.json())
-      .then((data) => {
+      .then(async (r) => {
+        if (r.status === 404) return router.replace("/");
+        const data = await r.json();
         setCategory({ id: data.id, name: data.name, image: data.image });
         setProducts(data.products ?? []);
+        setLoading(false);
       })
-      .finally(() => setLoading(false));
-  }, [id]);
+      .catch(() => setLoading(false));
+  }, [id, router]);
 
   function updateCart(items: CartItem[]) {
     setCart(items);
@@ -55,6 +57,7 @@ export default function CategoryPage() {
       productImage: product.images[0]?.url ?? "",
       code: code?.code ?? "",
       price: code?.price ?? 0,
+      currency: code?.currency ?? "USD",
       qty: 1,
     };
     const idx = cart.findIndex((c) => c.productId === item.productId && c.code === item.code);
@@ -65,18 +68,23 @@ export default function CategoryPage() {
   const cartCount = cart.reduce((s, i) => s + i.qty, 0);
 
   return (
-    <div className="min-h-screen bg-[#f5f5f7] text-[#1d1d1f] antialiased">
+    <div className="min-h-screen bg-[#F0F4F8] text-[#0D1B2A] antialiased">
       <HomeHeader
         q={search}
         onSearch={setSearch}
         onLogoClick={() => router.push("/")}
-        backLabel={category?.name}
-        backImage={category?.image}
+        inlineSearch
         cartCount={cartCount}
         onCartClick={() => router.push("/cart")}
       />
 
       <main className="mx-auto max-w-2xl px-5 pb-36 pt-6">
+        {category && (
+          <div className="mb-5 flex items-center gap-3">
+            <div className="w-[3px] h-5 rounded-full bg-gray-900 shrink-0" />
+            <p className="text-base font-bold text-gray-900">{category.name}</p>
+          </div>
+        )}
         {loading ? <LoadingSpinner /> : !filteredProducts.length ? (
           <div className="rounded-2xl bg-white py-20 text-center text-gray-400 shadow-sm">រកមិនឃើញផលិតផល។</div>
         ) : (

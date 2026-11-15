@@ -20,6 +20,11 @@ export class ProductCodeDto {
   price: number;
 
   @IsOptional()
+  @IsNumber()
+  @Min(0)
+  buyPrice?: number;
+
+  @IsOptional()
   @IsString()
   @IsIn(['USD', 'KHR'])
   currency?: string;

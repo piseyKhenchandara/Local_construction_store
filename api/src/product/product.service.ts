@@ -26,17 +26,17 @@ export class ProductService {
   findAll(page: number = 1, limit: number = 10, search?: string) {
     return this.prisma.product.findMany({
       where: search ? { name: { contains: search, mode: 'insensitive' } } : undefined,
-      include: { images: true, codes: true },
+      include: { images: true, codes: { omit: { buyPrice: true } } },
       orderBy: { createdAt: 'desc' },
       skip: (page - 1) * limit,
       take: limit,
     });
   }
 
-  async findOne(id: string) {
+  async findOne(id: string, includeCost = false) {
     const product = await this.prisma.product.findUnique({
       where: { id },
-      include: { images: true, codes: true },
+      include: { images: true, codes: { omit: { buyPrice: !includeCost } } },
     });
     if (!product) throw new NotFoundException('Product not found');
     return product;

@@ -18,16 +18,16 @@ export class CategoryService {
   findAll() {
     return this.prisma.category.findMany({
       include: { _count: { select: { products: true } } },
-      orderBy: { name: 'desc' },
+      orderBy: { createdAt: 'desc' },
     });
   }
 
-  async findOne(id: string) {
+  async findOne(id: string, includeCost = false) {
     const category = await this.prisma.category.findUnique({
       where: { id },
       include: {
         products: {
-          include: { images: true, codes: true },
+          include: { images: true, codes: { omit: { buyPrice: !includeCost } } },
           orderBy: { createdAt: 'desc' },
         },
       },

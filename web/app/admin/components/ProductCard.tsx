@@ -35,13 +35,13 @@ export default function ProductCard({ product, onEdit, onDelete }: Props) {
       <div className="flex shrink-0 gap-2">
         <button
           onClick={() => onEdit(product)}
-          className="rounded-xl border border-gray-200 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50 transition"
+          className="rounded-xl bg-green-500 px-3 py-1.5 text-sm text-white hover:bg-green-600 transition"
         >
           កែប្រែ
         </button>
         <button
           onClick={() => onDelete(product)}
-          className="rounded-xl border border-red-200 px-3 py-1.5 text-sm text-red-500 hover:bg-red-50 transition"
+          className="rounded-xl bg-red-500 px-3 py-1.5 text-sm text-white hover:bg-red-600 transition"
         >
           លុប
         </button>

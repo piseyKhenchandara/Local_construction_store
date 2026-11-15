@@ -4,6 +4,8 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import LoadingSpinner from "../../components/LoadingSpinner";
+import { authHeaders } from "../../lib/api";
+import AdminBottomNav from "../components/AdminBottomNav";
 import ProductForm from "../product/product-form";
 import ProductCard from "../components/ProductCard";
 import BottomSheet from "../components/BottomSheet";
@@ -41,7 +43,8 @@ function ProductsPageContent() {
 
   async function fetchProducts() {
     try {
-      const res = await fetch(`${API}/category/${categoryId}`);
+      const res = await fetch(`${API}/category/${categoryId}/admin`, { headers: authHeaders() });
+      if (res.status === 401 || res.status === 403) { router.push("/login"); return; }
       const data = await res.json();
       setProducts(data.products ?? []);
       setCategoryImage(data.image ?? "");
@@ -68,28 +71,17 @@ function ProductsPageContent() {
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-10 border-b border-black/5 bg-white/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => router.push("/admin/category")}
-              className="flex items-center justify-center h-8 w-8 rounded-full hover:bg-gray-100 transition text-gray-500"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5">
-                <path d="M15 18l-6-6 6-6" />
-              </svg>
-            </button>
-            {categoryImage && (
-              <div className="relative h-8 w-8 shrink-0 rounded-lg overflow-hidden border border-gray-200">
-                <Image src={categoryImage} alt={categoryName} fill className="object-cover" sizes="32px" />
-              </div>
-            )}
-            <span className="font-bold text-gray-900 text-base">{categoryName}</span>
-          </div>
-          
-        </div>
-        <div className="mx-auto max-w-3xl px-4 pb-3">
-          <div className="relative">
-            <svg className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3">
+          <button
+            onClick={() => router.push("/admin/category")}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 transition"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5 text-gray-700">
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+          </button>
+          <div className="relative flex-1">
+            <svg className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
             </svg>
             <input
@@ -97,7 +89,7 @@ function ProductsPageContent() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="ស្វែងរកផលិតផល"
-              className="w-full rounded-full border border-gray-200 bg-gray-50 py-2.5 pl-10 pr-4 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:bg-white focus:shadow-md focus:ring-2 focus:ring-blue-500/40"
+              className="w-full rounded-full border border-black/10 bg-black/5 py-2 pl-9 pr-4 text-sm outline-none transition placeholder:text-gray-400 focus:bg-white focus:shadow-md focus:ring-2 focus:ring-gray-900/20"
             />
           </div>
         </div>
@@ -105,9 +97,21 @@ function ProductsPageContent() {
 
       <main className="mx-auto max-w-3xl px-4 py-6 pb-24">
         {loading ? <LoadingSpinner /> : <>
-        <p className="mb-4 text-xs font-medium text-gray-400 uppercase tracking-wide">
-          ផលិតផលទាំងអស់ ({filtered.length})
-        </p>
+        <div className="mb-5 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-[3px] h-5 rounded-full bg-gray-900 shrink-0" />
+            <p className="text-base font-bold text-gray-900">ផលិតផលទាំងអស់ <span className="text-gray-400 font-normal text-sm">({filtered.length})</span></p>
+          </div>
+          <button
+            onClick={() => setAddingNew(true)}
+            className="flex items-center gap-1.5 rounded-xl bg-gray-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-gray-700 transition"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="h-3.5 w-3.5">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            បន្ថែម
+          </button>
+        </div>
         <div className="flex flex-col gap-3">
           {filtered.map((product) => (
             <ProductCard
@@ -121,15 +125,6 @@ function ProductsPageContent() {
         </>}
       </main>
 
-      <div className="fixed bottom-0 left-0 right-0 z-20 bg-white border-t border-gray-200 px-4 py-3">
-        <button
-          onClick={() => setAddingNew(true)}
-          className="w-full flex items-center justify-center gap-2 rounded-2xl bg-gray-900 py-4 text-sm font-semibold text-white hover:bg-gray-700 transition"
-        >
-          <span className="text-xl font-bold">+</span>
-          បន្ថែមផលិតផល
-        </button>
-      </div>
 
       {deletingProduct && (
         <DeleteModal
@@ -159,6 +154,8 @@ function ProductsPageContent() {
           />
         </BottomSheet>
       )}
+
+      <AdminBottomNav active="category" />
     </div>
   );
 }

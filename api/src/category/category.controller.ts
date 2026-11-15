@@ -25,6 +25,12 @@ export class CategoryController {
     return this.categoryService.findOne(id);
   }
 
+  @Get(':id/admin')
+  @UseGuards(AdminGuard)
+  findOneAdmin(@Param() { id }: IdParamDto) {
+    return this.categoryService.findOne(id, true);
+  }
+
   @Patch(':id')
   @UseGuards(AdminGuard)
   update(@Param() { id }: IdParamDto, @Body() dto: UpdateCategoryDto) {

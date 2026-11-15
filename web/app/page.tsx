@@ -25,6 +25,10 @@ export default function Home() {
   const [cart, setCart] = useState<CartItem[]>([]);
 
   useEffect(() => {
+    if (localStorage.getItem("token")) {
+      router.replace("/admin/category");
+      return;
+    }
     setCart(getCart());
     fetch(`${API_URL}/category`)
       .then((r) => r.json())
@@ -36,7 +40,7 @@ export default function Home() {
   const cartCount = cart.reduce((s, i) => s + i.qty, 0);
 
   return (
-    <div className="min-h-screen bg-[#f5f5f7] text-[#1d1d1f] antialiased">
+    <div className="min-h-screen bg-[#F0F4F8] text-[#0D1B2A] antialiased">
       <HomeHeader
         q={search}
         onSearch={setSearch}

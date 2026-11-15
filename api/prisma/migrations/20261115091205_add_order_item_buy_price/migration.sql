@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "OrderItem" ADD COLUMN     "buyPrice" DOUBLE PRECISION NOT NULL DEFAULT 0;

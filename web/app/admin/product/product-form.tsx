@@ -29,7 +29,7 @@ export default function ProductForm({ product, categoryId, onSuccess, onCancel }
 
   const [name, setName] = useState<string>(draft?.name ?? product?.name ?? "");
   const [codes, setCodes] = useState<ProductCode[]>(
-    draft?.codes ?? (product?.codes?.length ? product.codes : [{ code: "", price: 0, currency: "USD" }])
+    draft?.codes ?? (product?.codes?.length ? product.codes : [{ code: "", price: 0, buyPrice: 0, currency: "USD" }])
   );
   const [imageUrls, setImageUrls] = useState<string[]>(
     draft?.imageUrls ?? product?.images.map((img) => img.url) ?? [],
@@ -69,7 +69,7 @@ export default function ProductForm({ product, categoryId, onSuccess, onCancel }
     setSaving(true);
     const body: Record<string, unknown> = {
       name,
-      codes: codes.filter((c) => c.code.trim()).map((c) => ({ code: c.code.trim(), price: Number(c.price), currency: c.currency ?? "USD" })),
+      codes: codes.filter((c) => c.code.trim()).map((c) => ({ code: c.code.trim(), price: Number(c.price), buyPrice: Number(c.buyPrice ?? 0), currency: c.currency ?? "USD" })),
       images: imageUrls,
     };
     if (categoryId) body.categoryId = categoryId;
@@ -124,60 +124,67 @@ export default function ProductForm({ product, categoryId, onSuccess, onCancel }
 
           <div>
             <label className="text-sm font-medium text-gray-700 mb-2 block">កូដ &amp; តម្លៃ</label>
-            <div className="flex flex-col gap-2">
+            <div className="rounded-xl border border-gray-200 overflow-hidden">
+              {/* Header */}
+              <div className="grid grid-cols-[minmax(0,2fr)_72px_minmax(0,1.5fr)_minmax(0,1.5fr)_36px] bg-gray-50 border-b border-gray-200">
+                <div className="truncate px-2 py-2 text-xs font-semibold text-gray-500 border-r border-gray-200">កូដ</div>
+                <div className="truncate py-2 text-xs font-semibold text-gray-500 text-center border-r border-gray-200">រូបិយ</div>
+                <div className="truncate px-2 py-2 text-xs font-semibold text-gray-500 border-r border-gray-200">ទិញ</div>
+                <div className="truncate px-2 py-2 text-xs font-semibold text-gray-500 border-r border-gray-200">លក់</div>
+                <div />
+              </div>
+              {/* Rows */}
               {codes.map((row, i) => (
-                <div key={i} className="flex items-center gap-1.5">
+                <div key={i} className={`grid grid-cols-[minmax(0,2fr)_72px_minmax(0,1.5fr)_minmax(0,1.5fr)_36px] ${i !== codes.length - 1 ? "border-b border-gray-100" : ""}`}>
                   <input
                     type="text"
-                    placeholder="កូដ"
+                    placeholder="1.5m"
                     value={row.code}
                     onChange={(e) => setCodes((prev) => prev.map((r, j) => j === i ? { ...r, code: e.target.value } : r))}
-                    className="w-24 min-w-0 rounded-lg border border-gray-300 bg-gray-50 px-2 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:bg-white transition"
+                    className="w-full min-w-0 px-2 py-2.5 text-sm text-gray-900 bg-white outline-none focus:bg-blue-50 transition border-r border-gray-200"
                   />
-                  <div className="flex rounded-lg border border-gray-300 overflow-hidden shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => setCodes((prev) => prev.map((r, j) => j === i ? { ...r, currency: "USD" } : r))}
-                      className={`px-2 py-2 text-xs font-bold transition ${(row.currency ?? "USD") === "USD" ? "bg-gray-900 text-white" : "bg-white text-gray-500"}`}
-                    >$</button>
-                    <button
-                      type="button"
-                      onClick={() => setCodes((prev) => prev.map((r, j) => j === i ? { ...r, currency: "KHR" } : r))}
-                      className={`px-2 py-2 text-xs font-bold transition ${row.currency === "KHR" ? "bg-gray-900 text-white" : "bg-white text-gray-500"}`}
-                    >៛</button>
+                  <div className="flex border-r border-gray-200">
+                    <button type="button" onClick={() => setCodes((prev) => prev.map((r, j) => j === i ? { ...r, currency: "USD" } : r))} className={`flex-1 min-h-[44px] text-xs font-bold transition ${(row.currency ?? "USD") === "USD" ? "bg-gray-900 text-white" : "bg-white text-gray-400"}`}>$</button>
+                    <button type="button" onClick={() => setCodes((prev) => prev.map((r, j) => j === i ? { ...r, currency: "KHR" } : r))} className={`flex-1 min-h-[44px] text-xs font-bold transition ${row.currency === "KHR" ? "bg-gray-900 text-white" : "bg-white text-gray-400"}`}>៛</button>
                   </div>
                   <input
                     type="number"
-                    placeholder="តម្លៃ"
+                    placeholder="0"
+                    step={row.currency === "KHR" ? "1" : "0.01"}
+                    min="0"
+                    value={row.buyPrice || ""}
+                    onChange={(e) => setCodes((prev) => prev.map((r, j) => j === i ? { ...r, buyPrice: parseFloat(e.target.value) || 0 } : r))}
+                    className="w-full min-w-0 px-2 py-2.5 text-sm text-gray-900 bg-white outline-none focus:bg-blue-50 transition border-r border-gray-200"
+                  />
+                  <input
+                    type="number"
+                    placeholder="0"
                     step={row.currency === "KHR" ? "1" : "0.01"}
                     min="0"
                     value={row.price || ""}
                     onChange={(e) => setCodes((prev) => prev.map((r, j) => j === i ? { ...r, price: parseFloat(e.target.value) || 0 } : r))}
-                    className="w-20 rounded-lg border border-gray-300 bg-gray-50 px-2 py-2.5 text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:bg-white transition"
+                    className="w-full min-w-0 px-2 py-2.5 text-sm text-gray-900 bg-white outline-none focus:bg-blue-50 transition"
                   />
-                  {codes.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() => setCodes((prev) => prev.filter((_, j) => j !== i))}
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-red-500 text-white transition"
-                    >
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
-                        <path d="M18 6L6 18M6 6l12 12" />
-                      </svg>
-                    </button>
-                  )}
-                  {i === codes.length - 1 && (
-                    <button
-                      type="button"
-                      onClick={() => setCodes((prev) => [...prev, { code: "", price: 0, currency: "USD" }])}
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-green-500 text-white transition text-lg font-medium"
-                    >
-                      +
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => codes.length > 1 ? setCodes((prev) => prev.filter((_, j) => j !== i)) : null}
+                    className={`flex items-center justify-center transition ${codes.length > 1 ? "text-red-400 hover:text-red-600 cursor-pointer" : "text-gray-200 cursor-default"}`}
+                  >
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5">
+                      <path d="M18 6L6 18M6 6l12 12" />
+                    </svg>
+                  </button>
                 </div>
               ))}
             </div>
+            <button
+              type="button"
+              onClick={() => setCodes((prev) => [...prev, { code: "", price: 0, buyPrice: 0, currency: "USD" }])}
+              className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-green-300 bg-green-50 py-2 text-xs font-medium text-green-600 hover:bg-green-100 transition"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="h-3.5 w-3.5"><path d="M12 5v14M5 12h14" /></svg>
+              បន្ថែមកូដ
+            </button>
           </div>
 
           <div>
