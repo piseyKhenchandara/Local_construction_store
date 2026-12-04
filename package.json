@@ -1,0 +1,15 @@
+{
+  "name": "local-construction",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local construction storefront split into microservices",
+  "workspaces": [
+    "packages/*",
+    "services/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace @lc/shared-auth && npm run build --workspace @lc/catalog && npm run build --workspace @lc/order && npm run build --workspace @lc/auth",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present"
+  }
+}
