@@ -1,0 +1,56 @@
+generator client {
+    provider = "prisma-client-js"
+    // Service-local output: every service generates its own client, because a
+    // hoisted node_modules would let one service overwrite another's models.
+    output   = "../src/generated/prisma"
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+model Category {
+    id        String    @id @default(uuid())
+    name      String
+    image     String
+    products  Product[]
+    createdAt DateTime  @default(now())
+    updatedAt DateTime  @updatedAt
+}
+
+model Product {
+    id         String         @id @default(uuid())
+    name       String
+    images     ProductImage[]
+    codes      ProductCode[]
+    category   Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+    categoryId String?
+    createdAt  DateTime       @default(now())
+    updatedAt  DateTime       @updatedAt
+
+    @@index([categoryId])
+    @@index([createdAt])
+}
+
+model ProductCode {
+    id        String  @id @default(uuid())
+    code      String
+    price     Float
+    buyPrice  Float   @default(0)
+    currency  String  @default("USD")
+    product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+    productId String
+
+    @@index([productId])
+    @@unique([productId, code])
+}
+
+model ProductImage {
+    id        String  @id @default(uuid())
+    url       String
+    product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+    productId String
+
+    @@index([productId])
+}
