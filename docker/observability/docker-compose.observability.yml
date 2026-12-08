@@ -165,7 +165,7 @@ configs:
         # aliases on this platform.
         http_2xx:
           prober: http
-          timeout: 5s
+          timeout: 10s
           http:
             method: GET
             preferred_ip_protocol: ip4
@@ -174,7 +174,7 @@ configs:
         # which still proves the service is reachable and responding.
         http_post_app:
           prober: http
-          timeout: 5s
+          timeout: 10s
           http:
             method: POST
             preferred_ip_protocol: ip4
