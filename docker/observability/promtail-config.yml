@@ -1,0 +1,42 @@
+# Promtail ships container logs to Loki.
+#
+# Docker writes one json-file per container. The filename contains the
+# container id, which is mapped back to a name so Grafana can filter by
+# {container="lc-order"} instead of a hex id.
+server:
+  http_listen_port: 9080
+  grpc_listen_port: 0
+
+positions:
+  filename: /tmp/positions.yaml
+
+clients:
+  - url: http://loki:3100/loki/api/v1/push
+
+scrape_configs:
+  - job_name: docker
+    docker_sd_configs:
+      - host: unix:///var/run/docker.sock
+        refresh_interval: 15s
+    relabel_configs:
+      # Only collect logs from the application services, never from the
+      # observability containers themselves (that would be a feedback loop).
+      - source_labels: ['__meta_docker_container_label_com_docker_compose_service']
+        regex: '(.*)'
+        target_label: service
+      - source_labels: ['__meta_docker_container_name']
+        regex: '/(.*)'
+        target_label: container
+      - source_labels: ['__meta_docker_container_log_stream']
+        target_label: stream
+    pipeline_stages:
+      # NestJS and the gateway both log JSON lines; parse them so level and
+      # message become queryable fields instead of one opaque string.
+      - json:
+          expressions:
+            level: level
+            message: message
+            status: status
+            durationMs: durationMs
+      - labels:
+          level:

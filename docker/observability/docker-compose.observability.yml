@@ -1,0 +1,114 @@
+# Observability stack: centralized logs (Loki) and metrics (Prometheus).
+#
+# Runs beside the application stack and only reads from it: Promtail tails the
+# Docker log files, Prometheus scrapes the services over the shared network.
+# Start with:
+#   docker compose -f docker/observability/docker-compose.observability.yml up -d
+name: lc-observability
+
+services:
+  loki:
+    image: grafana/loki:3.4.2
+    container_name: lc-loki
+    restart: unless-stopped
+    command: -config.file=/etc/loki/local-config.yaml
+    ports:
+      - "3100:3100"
+    volumes:
+      - loki-data:/loki
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:3100/ready || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  promtail:
+    image: grafana/promtail:3.4.2
+    container_name: lc-promtail
+    restart: unless-stopped
+    # Tails the Docker json-file logs on the host. Read-only, so a logging
+    # outage can never affect the services it observes.
+    volumes:
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./promtail-config.yml:/etc/promtail/config.yml:ro
+    command: -config.file=/etc/promtail/config.yml
+    depends_on:
+      loki:
+        condition: service_healthy
+
+  node-exporter:
+    image: prom/node-exporter:v1.9.1
+    container_name: lc-node-exporter
+    restart: unless-stopped
+    command:
+      - --path.rootfs=/host
+    pid: host
+    volumes:
+      - /:/host:ro,rslave
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:9100/metrics || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  # Probes the service health endpoints over HTTP, which turns them into real
+  # metrics (probe_success, probe_duration_seconds) without changing the
+  # application code.
+  blackbox-exporter:
+    image: prom/blackbox-exporter:v0.25.0
+    container_name: lc-blackbox
+    restart: unless-stopped
+    volumes:
+      - ./blackbox.yml:/etc/blackbox_exporter/config.yml:ro
+    command: --config.file=/etc/blackbox_exporter/config.yml
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:9115/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    container_name: lc-prometheus
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=15d
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:9090/-/healthy || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  grafana:
+    image: grafana/grafana:11.5.1
+    container_name: lc-grafana
+    restart: unless-stopped
+    environment:
+      # The admin password comes from the environment so it is never baked
+      # into an image or committed to the repository.
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?GRAFANA_PASSWORD is required}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    ports:
+      - "3001:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+    depends_on:
+      loki:
+        condition: service_healthy
+      prometheus:
+        condition: service_healthy
+
+volumes:
+  loki-data:
+  prometheus-data:
+  grafana-data:
