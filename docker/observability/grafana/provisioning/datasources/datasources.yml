@@ -1,0 +1,18 @@
+# Datasources are provisioned so a fresh Grafana already knows about Loki and
+# Prometheus; nothing has to be clicked before the first query.
+apiVersion: 1
+
+datasources:
+  - name: Loki
+    type: loki
+    access: proxy
+    url: http://loki:3100
+    isDefault: true
+    jsonData:
+      maxLines: 1000
+
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: false

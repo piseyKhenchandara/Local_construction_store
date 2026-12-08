@@ -1,0 +1,12 @@
+# Tells Grafana to load every dashboard JSON found in the dashboards folder.
+apiVersion: 1
+
+providers:
+  - name: local-construction
+    orgId: 1
+    folder: Local Construction
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30
+    options:
+      path: /etc/grafana/provisioning/dashboards
