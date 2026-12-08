@@ -42,19 +42,19 @@ Repository: `https://github.com/piseyKhenchandara/Local_construction_store`
 
 ## Known gaps / risks
 
-1. **No DB migrations committed.** Each service has only `schema.prisma`; `prisma/migrations/` does not exist, yet Dockerfiles run `prisma migrate deploy`. Services would start against an empty database (no tables).
-2. **Compose is stale.** It builds the legacy `api/` service (:4000) and `web/`; it does not start auth/catalog/order or pass their env vars.
-3. **Web is not wired to the microservices.** `web/.env.local` still points at `http://localhost:4000/api` (legacy API).
-4. **Catalog has zero tests.** Shared-auth, auth, order have unit tests.
-5. **Legacy `api/` service still in the repo** — decide whether to keep as reference or retire after the web is migrated.
-6. End-to-end flow (web/create order → catalog price lookup) has **not** been demonstrated running yet.
+1. ~~No DB migrations committed.~~ **RESOLVED** — `prisma/migrations/` exists for all three services and applies with `prisma migrate deploy`.
+2. ~~Compose is stale.~~ **RESOLVED** — `docker-compose.yml` runs postgres, catalog, order, auth, gateway and web with healthchecks; the legacy `api` service is gone.
+3. ~~Web is not wired to the microservices.~~ **RESOLVED** — `web` still calls `http://localhost:4000/api`; that port is now the gateway, so no frontend change was needed.
+4. **Catalog has zero tests.** Shared-auth, auth and order have unit tests; catalog does not.
+5. ~~Legacy `api/` service still in the repo.~~ **RESOLVED** — `api/` removed; the split stack is the only backend.
+6. ~~End-to-end flow not demonstrated.~~ **RESOLVED** — an order created through the gateway stored the catalog `buyPrice` and exposed no cost to the client.
 
 ## Next steps (priority order)
 
-1. Add Prisma migrations per service (`prisma migrate dev` → commit `prisma/migrations`).
-2. Update `docker-compose.yml`: add `auth`, `catalog`, `order` with env, ports, `depends_on` healthchecks, and a shared `INTERNAL_API_TOKEN`.
-3. Point the web at a gateway or the new services and run the end-to-end demo (create order through UI/Postman).
-4. GitHub Actions CI: install → lint → test → build → push images to Docker Hub/GHCR on main.
+1. ~~Add Prisma migrations per service~~ **DONE**
+2. ~~Update `docker-compose.yml` with auth, catalog, order, gateway~~ **DONE**
+3. ~~Wire the web to the gateway and run the end-to-end demo~~ **DONE**
+4. GitHub Actions CI: install → lint → test → build → push images to GHCR on main.
 5. Deploy: hosting platform + managed Postgres per service (or one cluster, separate DBs); link live URL in README/report.
 6. Observability: Prometheus metrics endpoint + Grafana dashboards; Loki + Promtail for centralized logs.
 7. Add catalog unit/integration tests.
