@@ -10,7 +10,7 @@
     "start:dev": "nest start --watch",
     "start:prod": "node dist/main",
     "lint": "oxlint src/",
-    "test": "jest --passWithNoTests",
+    "test": "node test-runner.cjs",
     "prisma:generate": "prisma generate"
   },
   "dependencies": {
