@@ -112,3 +112,12 @@ volumes:
   loki-data:
   prometheus-data:
   grafana-data:
+
+# The probes scrape the application services by their Compose service name,
+# so this stack has to join the same network as the app stack. On the Coolify
+# host that network is called "coolify"; locally it is the project default,
+# e.g. DOCKER_NETWORK=local-construction_default.
+networks:
+  default:
+    name: ${DOCKER_NETWORK:-coolify}
+    external: true
