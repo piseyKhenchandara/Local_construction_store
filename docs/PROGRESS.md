@@ -1,7 +1,7 @@
 # Progress — Microservices DevOps Project
 
 Last updated: 2026-12-05
-Reference: `INFO/PROJECT.md`
+Reference: `docs/PROJECT.md`
 
 ## Status summary
 
