@@ -70,7 +70,9 @@ jobs:
             dockerfile: services/auth/Dockerfile
           - service: gateway
             context: services/gateway
-            dockerfile: ./Dockerfile
+            # The file path is resolved from the repository root, never from the
+            # build context, so the service prefix is required here.
+            dockerfile: services/gateway/Dockerfile
     steps:
       - uses: actions/checkout@v4
 
