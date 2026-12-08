@@ -7,3 +7,6 @@ dist
 out
 coverage
 **/src/generated/
+
+# Editor/asset scratch files
+*.tmp

@@ -126,7 +126,7 @@ Tests: shared-auth 7 passed, order 4 passed, auth 5 passed, 0 failed.
       price fetched from catalog (`buyPrice` 3000) and exposed no cost to the client
 - [x] Migrations exist for all three service databases and apply with `prisma migrate deploy`
 - [x] `web` needs no change: it already calls `:4000/api`, which is now the gateway
-- [ ] Old `api/` folder still present as the rollback baseline; remove once the split is verified in Compose
+- [x] Legacy `api/` monolith removed; the split stack is the only backend in the repo
 - [ ] `services/auth` has no seed migration; the admin row is created by the upsert on startup
 - [ ] No tests for the catalog internal endpoint or the catalog client HTTP behaviour
 - [ ] `/api/upload/presign` has no admin guard (pre-existing behaviour, carried over unchanged)
