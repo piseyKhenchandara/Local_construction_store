@@ -66,10 +66,15 @@ Last updated: 2026-11-29
 
 | Service | Responsibility | Port | Own database |
 | --- | --- | --- | --- |
+| `gateway` | Single public entry point, path-based routing, health aggregate | 4000 | none |
 | `catalog` | Products, categories, image upload (R2) | 4001 | `catalog` |
 | `order` | Orders and order lines | 4002 | `orders` |
 | `auth` | Admin account, password login, JWT issuing | 4003 | `auth` |
 | `web` | Next.js storefront and admin UI | 3000 | none (stateless) |
+
+The browser only talks to the gateway: `/api/product`, `/api/category`, `/api/upload` → catalog,
+`/api/order` → order, `/api/auth` → auth. A path belongs to exactly one service, so the frontend
+never learns about ports and a service can be swapped without touching web code.
 
 Service-to-service communication: `order` calls `catalog` over HTTP
 (`POST /api/internal/product-codes/prices`) to resolve cost prices, authenticated with a shared
@@ -95,15 +100,19 @@ Builds: `@lc/shared-auth`, `@lc/catalog`, `@lc/order`, `@lc/auth` all compile.
 Tests: shared-auth 7 passed, order 4 passed, auth 5 passed, 0 failed.
 
 ### Local infrastructure
-- [x] `docker-compose.yml` running the monolith baseline (`api`, `postgres`, `web`)
+- [x] `services/gateway` — zero-dependency Node reverse proxy, env-driven upstreams, request timeout, 502 JSON, structured logs, aggregated `/health`
+- [x] `docker-compose.yml` running the split stack: `postgres`, `catalog`, `order`, `auth`, `gateway`, `web`
+- [x] `docker/postgres-init.sql` creating the three service databases on first boot
 - [x] Secrets removed from compose; `${VAR}` interpolation from a gitignored root `.env`
 - [x] Root `.gitignore` and `.env.example`
+- [x] Monolith removed from compose; `web` reaches everything through the gateway
+- [x] Local cut-over verified: all public/admin routes, login, upload presign and the order → catalog price chain answered through `:4000`
 
 ## Remaining
 
 ### Required by this brief
-- [ ] Docker Compose for the split stack: 3 services + 3 Postgres + gateway + web
-- [ ] Gateway routing `/api` to the right service
+- [x] Docker Compose for the split stack: 3 services + Postgres + gateway + web
+- [x] Gateway routing `/api` to the right service
 - [ ] CI/CD pipeline (GitHub Actions): run tests, build images
 - [ ] Push container images to a registry (Docker Hub)
 - [ ] Deploy the application to a cloud or hosting platform
@@ -113,9 +122,11 @@ Tests: shared-auth 7 passed, order 4 passed, auth 5 passed, 0 failed.
 - [ ] Presentation deck (10 minutes)
 
 ### Known gaps in the current code
-- [ ] Order → Catalog call is written and compiles but has not been proven at runtime
-- [ ] No migrations generated for the three new databases yet
-- [ ] `web` still points at the old single API; it needs the gateway URL
-- [ ] Old `api/` folder still present as the rollback baseline; remove once the split is verified
+- [x] Order → Catalog call proven at runtime: an order created through the gateway stored the cost
+      price fetched from catalog (`buyPrice` 3000) and exposed no cost to the client
+- [x] Migrations exist for all three service databases and apply with `prisma migrate deploy`
+- [x] `web` needs no change: it already calls `:4000/api`, which is now the gateway
+- [ ] Old `api/` folder still present as the rollback baseline; remove once the split is verified in Compose
 - [ ] `services/auth` has no seed migration; the admin row is created by the upsert on startup
 - [ ] No tests for the catalog internal endpoint or the catalog client HTTP behaviour
+- [ ] `/api/upload/presign` has no admin guard (pre-existing behaviour, carried over unchanged)
