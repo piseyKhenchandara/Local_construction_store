@@ -1,0 +1,14 @@
+{
+  "name": "@lc/gateway",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Edge gateway: routes /api/* to the owning microservice",
+  "license": "UNLICENSED",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

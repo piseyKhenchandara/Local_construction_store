@@ -8,15 +8,17 @@ COPY packages/shared-auth/package.json ./packages/shared-auth/
 COPY services/catalog/package.json ./services/catalog/
 COPY services/order/package.json ./services/order/
 COPY services/auth/package.json ./services/auth/
+COPY services/gateway/package.json ./services/gateway/
 
 RUN npm ci
 
 COPY packages ./packages
 COPY services/catalog ./services/catalog
 
-RUN npm run build --workspace @lc/shared-auth \
- && npm run build --workspace @lc/catalog \
- && npx prisma generate --schema services/catalog/prisma/schema.prisma
+# The Prisma client must exist before compiling: prisma.service.ts imports it.
+RUN npx prisma generate --schema services/catalog/prisma/schema.prisma \
+ && npm run build --workspace @lc/shared-auth \
+ && npm run build --workspace @lc/catalog
 
 FROM node:22-alpine AS production
 
@@ -28,6 +30,7 @@ COPY packages/shared-auth/package.json ./packages/shared-auth/
 COPY services/catalog/package.json ./services/catalog/
 COPY services/order/package.json ./services/order/
 COPY services/auth/package.json ./services/auth/
+COPY services/gateway/package.json ./services/gateway/
 
 RUN npm ci --omit=dev && npm cache clean --force
 

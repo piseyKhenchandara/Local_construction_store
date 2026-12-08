@@ -1,0 +1,11 @@
+# Build context is the repository root; keep it small.
+.git
+node_modules
+**/node_modules
+**/dist
+**/.next
+**/src/generated
+**/*.tsbuildinfo
+**/coverage
+.env
+**/.env
