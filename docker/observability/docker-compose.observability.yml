@@ -136,10 +136,33 @@ configs:
               target_label: container
             - source_labels: ['__meta_docker_container_log_stream']
               target_label: stream
+            # Coolify names every container "<resource-uuid>-<timestamp>". The
+            # uuid is stable across deployes, so it maps a log stream to the
+            # service it belongs to and queries can use {app="order"}.
+            - source_labels: ['container']
+              regex: 'ri50bjls7aa2nf5i0tloz2kl.*'
+              target_label: app
+              replacement: order
+            - source_labels: ['container']
+              regex: 'y9n7mmxfikw1fqz3c4r90juw.*'
+              target_label: app
+              replacement: catalog
+            - source_labels: ['container']
+              regex: 'emtx3idjcxe9rrygukokwnm0.*'
+              target_label: app
+              replacement: auth
+            - source_labels: ['container']
+              regex: 'sgngmx7obvi76d4rycboqxw5.*'
+              target_label: app
+              replacement: gateway
 
   blackbox-config:
     content: |
       modules:
+        # Probes run against the public gateway, which resolves every service
+        # itself. Probing the service hostnames directly fails because the
+        # monitoring containers cannot resolve the application network's
+        # aliases on this platform.
         http_2xx:
           prober: http
           timeout: 5s
@@ -147,6 +170,15 @@ configs:
             method: GET
             preferred_ip_protocol: ip4
             valid_status_codes: [200]
+        # The login route only accepts POST; an empty body answers 400/401,
+        # which still proves the service is reachable and responding.
+        http_post_app:
+          prober: http
+          timeout: 5s
+          http:
+            method: POST
+            preferred_ip_protocol: ip4
+            valid_status_codes: [200, 400, 401]
 
   prometheus-config:
     content: |
@@ -154,12 +186,29 @@ configs:
         scrape_interval: 15s
         evaluation_interval: 15s
       scrape_configs:
+        - job_name: gateway
+          metrics_path: /probe
+          params:
+            module: [http_2xx]
+          static_configs:
+            - targets: ['https://api.chaeneng.com/health']
+              labels:
+                app: gateway
+          relabel_configs:
+            - source_labels: [__address__]
+              target_label: __param_target
+            - source_labels: [__param_target]
+              target_label: instance
+            - target_label: __address__
+              replacement: blackbox-exporter:9115
         - job_name: catalog
           metrics_path: /probe
           params:
             module: [http_2xx]
           static_configs:
-            - targets: ['http://catalog:4001/api/health']
+            - targets: ['https://api.chaeneng.com/api/product']
+              labels:
+                app: catalog
           relabel_configs:
             - source_labels: [__address__]
               target_label: __param_target
@@ -172,7 +221,9 @@ configs:
           params:
             module: [http_2xx]
           static_configs:
-            - targets: ['http://order:4002/api/health']
+            - targets: ['https://api.chaeneng.com/api/order']
+              labels:
+                app: order
           relabel_configs:
             - source_labels: [__address__]
               target_label: __param_target
@@ -183,9 +234,11 @@ configs:
         - job_name: auth
           metrics_path: /probe
           params:
-            module: [http_2xx]
+            module: [http_post_app]
           static_configs:
-            - targets: ['http://auth:4003/api/health']
+            - targets: ['https://api.chaeneng.com/api/auth/login']
+              labels:
+                app: auth
           relabel_configs:
             - source_labels: [__address__]
               target_label: __param_target
@@ -248,10 +301,10 @@ configs:
             "gridPos": { "h": 6, "w": 8, "x": 0, "y": 0 },
             "datasource": { "type": "prometheus", "uid": "prometheus" },
             "targets": [
-              { "expr": "sum(probe_success{job=~\"catalog|order|auth\"})", "refId": "A" }
+              { "expr": "sum(probe_success{job=~\"gateway|catalog|order|auth\"})", "refId": "A" }
             ],
             "fieldConfig": {
-              "defaults": { "unit": "none", "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "orange", "value": 2 }, { "color": "green", "value": 3 } ] } },
+              "defaults": { "unit": "none", "thresholds": { "mode": "absolute", "steps": [ { "color": "red", "value": null }, { "color": "orange", "value": 3 }, { "color": "green", "value": 4 } ] } },
               "overrides": []
             }
           },
@@ -281,7 +334,7 @@ configs:
             "gridPos": { "h": 8, "w": 12, "x": 0, "y": 6 },
             "datasource": { "type": "prometheus", "uid": "prometheus" },
             "targets": [
-              { "expr": "probe_success{job=~\"catalog|order|auth\"}", "legendFormat": "{{job}}", "refId": "A" }
+              { "expr": "probe_success{job=~\"gateway|catalog|order|auth\"}", "legendFormat": "{{job}}", "refId": "A" }
             ]
           },
           {
@@ -290,7 +343,7 @@ configs:
             "gridPos": { "h": 8, "w": 12, "x": 12, "y": 6 },
             "datasource": { "type": "prometheus", "uid": "prometheus" },
             "targets": [
-              { "expr": "probe_duration_seconds{job=~\"catalog|order|auth\"}", "legendFormat": "{{job}}", "refId": "A" }
+              { "expr": "probe_duration_seconds{job=~\"gateway|catalog|order|auth\"}", "legendFormat": "{{job}}", "refId": "A" }
             ]
           },
           {
@@ -317,7 +370,7 @@ configs:
             "gridPos": { "h": 10, "w": 24, "x": 0, "y": 22 },
             "datasource": { "type": "loki", "uid": "loki" },
             "targets": [
-              { "expr": "{service=~\"catalog|order|auth|gateway\"}", "refId": "A" }
+              { "expr": "{app=~\"catalog|order|auth|gateway\"}", "refId": "A" }
             ]
           }
         ]
