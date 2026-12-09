@@ -1,3 +1,4 @@
+// HTTP client for catalog's internal price endpoint (token auth, timeout, retries, 503 on failure).
 import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
 import { INTERNAL_TOKEN_ENV, INTERNAL_TOKEN_HEADER, requireEnv } from '@lc/shared-auth';
 
