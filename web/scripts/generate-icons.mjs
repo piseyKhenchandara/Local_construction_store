@@ -12,4 +12,3 @@ for (const size of sizes) {
   console.log(`Generated ${size}x${size}`);
 }
 console.log('Done!');
-   
