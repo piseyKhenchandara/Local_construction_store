@@ -1,3 +1,4 @@
+// Represents one product variant stored in the shopping cart.
 export type CartItem = {
   productId: string;
   productName: string;
@@ -8,6 +9,7 @@ export type CartItem = {
   qty: number;
 };
 
+// Represents one previously created order in browser history.
 export type HistoryEntry = {
   id: string;
   date: string; // YYYY-MM-DD
@@ -19,6 +21,7 @@ export type HistoryEntry = {
 const CART_KEY = "cart";
 const HISTORY_KEY = "order-history";
 
+/** Reads and validates cart items from browser storage. */
 export function getCart(): CartItem[] {
   try {
     const raw = localStorage.getItem(CART_KEY);
@@ -31,10 +34,12 @@ export function getCart(): CartItem[] {
   }
 }
 
+/** Saves cart items to browser storage. */
 export function saveCart(items: CartItem[]): void {
   localStorage.setItem(CART_KEY, JSON.stringify(items));
 }
 
+/** Reads and validates order history from browser storage. */
 export function getHistory(): HistoryEntry[] {
   try {
     const raw = localStorage.getItem(HISTORY_KEY);
@@ -47,6 +52,7 @@ export function getHistory(): HistoryEntry[] {
   }
 }
 
+/** Saves order history to browser storage. */
 export function saveHistory(entries: HistoryEntry[]): void {
   localStorage.setItem(HISTORY_KEY, JSON.stringify(entries));
 }

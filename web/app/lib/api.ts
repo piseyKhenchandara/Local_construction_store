@@ -1,9 +1,12 @@
+// Base URL for the backend API.
 const API = process.env.NEXT_PUBLIC_API_URL;
 
+/** Returns the saved JWT token from browser storage. */
 export function getToken() {
   return localStorage.getItem("token");
 }
 
+/** Builds HTTP headers with JSON content type and an optional JWT authorization header. */
 export function authHeaders() {
   const token = getToken();
   return {
@@ -12,6 +15,7 @@ export function authHeaders() {
   };
 }
 
+/** Resizes and converts an image to WebP before uploading. */
 async function compressImage(file: File, maxWidth = 1200, quality = 0.8): Promise<File> {
   return new Promise((resolve) => {
     const img = new Image();
@@ -38,6 +42,7 @@ async function compressImage(file: File, maxWidth = 1200, quality = 0.8): Promis
   });
 }
 
+/** Uploads a compressed image using a presigned URL and returns its public URL. */
 export async function uploadImage(file: File): Promise<string> {
   const compressed = await compressImage(file);
   const { presignedUrl, fileUrl } = await fetch(`${API}/upload/presign`, {
