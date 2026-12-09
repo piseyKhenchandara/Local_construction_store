@@ -1,3 +1,4 @@
+// Request body shape and validation rules for creating an order.
 import { Type } from 'class-transformer';
 import { IsArray, IsNumber, IsString, ValidateNested, IsOptional } from 'class-validator';
 

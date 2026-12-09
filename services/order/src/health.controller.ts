@@ -1,3 +1,4 @@
+// GET /api/health: reports healthy only when the orders database answers.
 import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
 import { PrismaService } from './prisma/prisma.service';
 

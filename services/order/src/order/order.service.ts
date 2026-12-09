@@ -1,3 +1,4 @@
+// Business logic: fetches cost prices from catalog, then saves the order and its lines.
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { CatalogClient } from '../catalog/catalog.client';

@@ -1,3 +1,4 @@
+// Prisma client for the orders database, connected on startup and closed on shutdown.
 import { Injectable, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
 import { PrismaClient } from '../generated/prisma';
 
