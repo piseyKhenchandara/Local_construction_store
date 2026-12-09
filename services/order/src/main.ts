@@ -1,3 +1,4 @@
+// Entry point: validates env, enables validation and CORS, starts the order service on port 4002.
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { Logger, ValidationPipe } from '@nestjs/common';

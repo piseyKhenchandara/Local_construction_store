@@ -1,3 +1,4 @@
+// REST routes for /api/order: public create and list, admin-only full view.
 import { Controller, Post, Get, Body, UseGuards } from '@nestjs/common';
 import { OrderService } from './order.service';
 import { CreateOrderDto } from './dto/create-order.dto';

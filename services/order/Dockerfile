@@ -1,4 +1,5 @@
 # Build context is the repository root so the shared workspace package is visible.
+# Stage 1
 FROM node:22-alpine AS builder
 
 WORKDIR /app
@@ -20,6 +21,7 @@ RUN npx prisma generate --schema services/order/prisma/schema.prisma \
  && npm run build --workspace @lc/shared-auth \
  && npm run build --workspace @lc/order
 
+# Stage 2
 FROM node:22-alpine AS production
 
 WORKDIR /app

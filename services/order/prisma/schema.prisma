@@ -1,3 +1,4 @@
+// Database schema for the order service: orders and order lines in the 'orders' database.
 generator client {
     provider = "prisma-client-js"
     output   = "../src/generated/prisma"

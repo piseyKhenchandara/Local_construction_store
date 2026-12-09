@@ -1,3 +1,4 @@
+// Helpers that map catalog cost prices to order lines by product and code.
 import type { ProductCodePrice } from './catalog.client';
 
 export const UNKNOWN_BUY_PRICE = 0;
