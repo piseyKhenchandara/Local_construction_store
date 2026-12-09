@@ -1,3 +1,4 @@
+// Represents one selectable product code, such as size or measurement.
 export type ProductCode = {
   id?: string;
   code: string;
@@ -6,6 +7,7 @@ export type ProductCode = {
   currency?: "USD" | "KHR";
 };
 
+// Represents a catalog product and its images and available codes.
 export type Product = {
   id: string;
   name: string;
@@ -13,6 +15,7 @@ export type Product = {
   codes?: ProductCode[];
 };
 
+// Represents a product category and optionally its product count.
 export type Category = {
   id: string;
   name: string;
@@ -20,6 +23,7 @@ export type Category = {
   _count?: { products: number };
 };
 
+// Represents one line item belonging to an order.
 export type OrderItem = {
   id: string;
   productId: string;
@@ -33,6 +37,7 @@ export type OrderItem = {
   orderId: string;
 };
 
+// Represents a completed order and all of its items.
 export type Order = {
   id: string;
   total: number;
