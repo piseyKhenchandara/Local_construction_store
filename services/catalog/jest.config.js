@@ -7,5 +7,7 @@ module.exports = {
     '^.+\.ts$': ['ts-jest', { tsconfig: '<rootDir>/../tsconfig.json' }],
   },
   testEnvironment: 'node',
+  // Resolve the shared workspace package from source, so tests run before it is built.
+  moduleNameMapper: { '^@lc/shared-auth$': '<rootDir>/../../../packages/shared-auth/src' },
   collectCoverageFrom: ['**/*.ts', '!**/*.spec.ts', '!**/*.module.ts', '!**/main.ts'],
 };

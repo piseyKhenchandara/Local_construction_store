@@ -23,7 +23,8 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          # Jest needs Node 24+ to load NestJS 12, which ships as ESM only.
+          node-version: 24
           cache: npm
 
       - name: Install dependencies
